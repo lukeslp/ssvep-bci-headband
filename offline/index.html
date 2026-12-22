@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSVEP BCI Headband · Experimental planning</title><style>
+:root{color-scheme:dark;font:16px/1.5 "Inter",system-ui,sans-serif;color:#e4eaf0;background:#101921;--accent:#73e3cb;--muted:#b1c4d0}
+*{box-sizing:border-box}body{margin:0}main{width:min(1080px,100%);margin:auto;padding:clamp(18px,4vw,54px)}
+header,nav{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}header{justify-content:space-between}
+h1,h2{line-height:1.1;letter-spacing:-.035em;margin:.35em 0}h1{font-size:clamp(2.6rem,6vw,5rem)}h2{font-size:1.6rem}p{color:var(--muted)}.intro{max-width:60ch;font-size:1.18rem}.label{color:var(--accent);letter-spacing:.12em;font:700 .78rem/1.5 monospace;text-transform:uppercase;margin:0 0 .55rem}
+a{color:var(--accent)}button,textarea{background:#213340;border:1px solid #526e7e;border-radius:6px;color:inherit;font:inherit;padding:.55rem .9rem}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button[aria-pressed=true],#guide{color:#102722;background:var(--accent)}.layout{display:grid;grid-template-columns:1.6fr 1fr;gap:1rem}
+section{background:#172630;border:1px solid #344c5b;border-radius:12px;margin:1rem 0 0;padding:clamp(14px,2vw,26px)}
+#targets{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}#targets button{text-align:left;min-height:58px}#targets small{display:block;color:var(--accent)}
+meter{width:100%;display:block;margin:0 0 6px;accent-color:var(--accent)}textarea{width:100%;margin:.4rem 0 .8rem}#events{padding-left:1.3rem}button:enabled:hover{border-color:var(--accent)}
+.slide{min-height:400px;display:grid;align-content:center;gap:1rem}.slide h2{font-size:clamp(2.1rem,5vw,3.8rem)}.slide p,.slide li{max-width:64ch;font-size:1.13rem}.slide img{width:min(100%,540px)}[hidden]{display:none!important}summary{cursor:pointer;color:var(--accent)}footer{margin-top:1rem}
+@media(max-width:660px){.layout{grid-template-columns:1fr}}
+@media print{@page{size:12in 6.75in;margin:0}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}main.deck{padding:0;width:100%}.deck header,.deck nav,.deck footer,.deck details,.deck .start-demo{display:none}.deck .slide,.deck .slide[hidden]{display:grid!important;margin:0;padding:.65in;min-height:6.75in;border:0;border-radius:0;break-after:page}.deck .slide:last-of-type{break-after:auto}.slide h2{font-size:36pt}}
+
+</style></head>
+<body><main><header><div><p class="label">Experimental planning</p><h1>SSVEP BCI Headband</h1></div><a href="presentation.html">Presentation ↗</a></header>
+<p class="intro">Four frequency-tagged targets for computer control and communication. This demonstration generates EEG in software and keeps the targets still.</p>
+<nav><button id="guide">Run guided demo</button><button id="pause">Pause</button><button id="reset">Reset</button></nav>
+<div class="layout"><section><p class="label">Workspace</p><nav><button id="desktop">Desktop</button><button id="composer">Communication</button></nav>
+<h2 id="view"></h2><p id="context"></p><div id="writing" hidden><label for="draft">Message draft</label><textarea id="draft" rows="2"></textarea></div>
+<div id="targets"></div><p>Click a target or press 1–4 to simulate attention. Escape pauses the session.</p></section>
+<section><p class="label">Decoder monitor</p><h2 id="state" role="status">Warming up</h2><p>O1 · Oz · O2 &nbsp; / &nbsp; 256 Hz</p><div id="scores"></div><p><strong id="total">0</strong> selections</p></section></div>
+<section><p class="label">Session</p><h2 id="notice" role="status">Ready</h2><ol id="events"></ol><button id="export">Export activity CSV</button></section>
+</main><script type="module">
+export const FREQUENCIES = [8, 9.5, 11.5, 13];
+export const RATE = 256;
+const bands = [[6.5, .62], [14, .25], [22, .13]];
+
+function dot(a, b) {
+  let total = 0;
+  for (let i = 0; i < a.length; i++) total += a[i] * b[i];
+  return total;
+}
+
+function center(values) {
+  const mean = values.reduce((sum, x) => sum + x, 0) / values.length;
+  return Float64Array.from(values, x => x - mean);
+}
+
+function orthonormal(vectors) {
+  const basis = [];
+  for (const vector of vectors) {
+    const next = center(vector);
+    for (const axis of basis) {
+      const projection = dot(next, axis);
+      for (let i = 0; i < next.length; i++) next[i] -= projection * axis[i];
+    }
+    const norm = Math.sqrt(dot(next, next));
+    if (norm >= 1e-7) basis.push(next.map(value => value / norm));
+  }
+  return basis;
+}
+
+function filter(samples, cutoff, rate, highPass) {
+  const omega = 2 * Math.PI * cutoff / rate;
+  const cosine = Math.cos(omega);
+  const alpha = Math.sin(omega) / Math.SQRT2;
+  const denominator = 1 + alpha;
+  const b0 = (1 + (highPass ? cosine : -cosine)) / (2 * denominator);
+  const b1 = (highPass ? -2 : 2) * b0;
+  const a1 = -2 * cosine / denominator;
+  const a2 = (1 - alpha) / denominator;
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  return samples.map(value => {
+    const output = b0 * value + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1; x1 = value; y2 = y1; y1 = output;
+    return output;
+  });
+}
+
+function bandpass(samples, lower, upper, rate) {
+  const pass = values => filter(filter(values, lower, rate, true), upper, rate, false);
+  return pass(pass(center(samples)).reverse()).reverse();
+}
+
+// Power iteration on the cross-correlation Gram matrix estimates squared CCA.
+function canonicalScore(signal, reference) {
+  const cross = signal.map(a => reference.map(b => dot(a, b)));
+  const gram = cross.map(a => cross.map(b => dot(a, b)));
+  if (!gram.length) return 0;
+  let strongest = 0;
+  for (let i = 1; i < gram.length; i++) {
+    if (gram[i][i] > gram[strongest][strongest]) strongest = i;
+  }
+  let axis = gram.map((_, i) => Number(i === strongest));
+  for (let step = 0; step < 12; step++) {
+    const product = gram.map(row => dot(row, axis));
+    const norm = Math.sqrt(dot(product, product));
+    if (norm < 1e-9) return 0;
+    axis = product.map(value => value / norm);
+  }
+  return Math.min(1, dot(axis, gram.map(row => dot(row, axis))));
+}
+
+export class Decoder {
+  constructor(rate = RATE, frequencies = FREQUENCIES) {
+    if (!Number.isFinite(rate) || rate < 100 || rate > 2000) throw Error("Supported sampling rate is 100–2000 Hz");
+    if (frequencies.length < 2 || new Set(frequencies).size !== frequencies.length ||
+        frequencies.some(hz => !Number.isFinite(hz) || hz < 6.5 || hz > 42)) throw Error("Invalid frequency tags");
+    this.rate = rate;
+    this.size = Math.round(rate * 1.25);
+    this.bases = frequencies.map(hz => {
+      const vectors = [];
+      for (let h = 1; h * hz <= 42; h++) {
+        for (const fn of [Math.sin, Math.cos]) {
+          vectors.push(Float64Array.from({length: this.size}, (_, i) => fn(2 * Math.PI * h * hz * i / rate)));
+        }
+      }
+      return orthonormal(vectors);
+    });
+  }
+  score(rows) {
+    if (rows.length < this.size) return null;
+    const window = rows.slice(-this.size);
+    const channels = window[0].map((_, i) => Float64Array.from(window, row => row[i]));
+    const usable = channels.filter(channel => {
+      if (!channel.every(Number.isFinite)) return false;
+      const middle = center(channel);
+      const rms = Math.sqrt(dot(middle, middle) / middle.length);
+      return rms >= .15 && rms <= 100 && middle.every(x => Math.abs(x) < 250);
+    });
+    const scores = this.bases.map(() => 0);
+    if (usable.length >= 2) {
+      for (const [lower, weight] of bands) {
+        const signal = orthonormal(usable.map(x => bandpass(x, lower, 42, this.rate)));
+        this.bases.forEach((basis, i) => { scores[i] += weight * canonicalScore(signal, basis); });
+      }
+    }
+    return {scores, usable: usable.length};
+  }
+}
+
+export class SelectionGate {
+  constructor() { this.reset(); }
+  reset() { this.candidate = -1; this.streak = 0; this.quiet = 0; this.latched = false; }
+  update(result) {
+    if (!result) return {state: "warming"};
+    if (result.usable < 2) {
+      this.candidate = -1; this.streak = 0; this.quiet = 0;
+      return {state: "quality"};
+    }
+    const [first, second] = result.scores.map((score,index) => ({score,index})).sort((a,b) => b.score-a.score);
+    if (first.score < .32 || first.score - second.score < .11) {
+      this.streak = 0; this.candidate = -1; this.quiet++;
+      if (this.quiet >= 2) this.latched = false;
+      return {state: this.latched ? "release" : "idle"};
+    }
+    this.quiet = 0;
+    if (this.latched) return {state: "release"};
+    this.streak = this.candidate === first.index ? this.streak + 1 : 1;
+    this.candidate = first.index;
+    if (this.streak < 2) return {state: "candidate"};
+    this.latched = true;
+    return {state: "commit", index:first.index};
+  }
+}
+
+export function makeSimulator(seed = 2628) {
+  let index = 0, envelope = 0, active = 0;
+  const random = () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296 - .5;
+  };
+  return (count, target = -1) => Array.from({length: count}, () => {
+    const t = index++ / RATE;
+    if (target >= 0) active = target;
+    envelope += ((target >= 0 ? 1 : 0) - envelope) * .035;
+    const phase = 2 * Math.PI * FREQUENCIES[active] * t;
+    return [0,1,2].map(c => {
+      const drift = 2.5*Math.sin(2*Math.PI*2.1*t+c) + 1.6*Math.sin(2*Math.PI*10.2*t+c*.55);
+      const carrier = 6.2*Math.sin(phase+c*.36) + 3.7*Math.sin(phase*2+c*.43) + 2.1*Math.sin(phase*3);
+      return drift + 6*(random()+random()) + carrier*envelope*[.9,1.2,.83][c];
+    });
+  });
+}
+
+const el = id => document.getElementById(id);
+const decoder = new Decoder();
+const gate = new SelectionGate();
+const apps = ["Notes","Inbox","Display"];
+let generate, buffer, pending, paused, guided, token = 0;
+let mode, focus, opened, view, letters, draft, lastMessage, count, events;
+const action = (name, run) => ({name, run});
+const home = () => { view = "home"; letters = ""; };
+const add = text => { draft += text; home(); };
+function actions() {
+  if (mode === "desktop") return [
+    action("Previous", () => { focus = (focus+2)%3; opened = false; }),
+    action("Next", () => { focus = (focus+1)%3; opened = false; }),
+    action("Select", () => { opened = true; }),
+    action("Back", () => { opened = false; })
+  ];
+  if (view === "review") return [
+    action("Confirm message", () => {
+      lastMessage = draft;
+      if (!guided && window.speechSynthesis && draft) window.speechSynthesis.speak(new SpeechSynthesisUtterance(draft));
+      home();
+    }), action("Back to draft", home), null, null
+  ];
+  if (view === "spell") {
+    const size = Math.ceil(letters.length / 3);
+    const groups = Array.from({length:3}, (_,i) => letters.slice(i*size,(i+1)*size));
+    return [...groups.map(group => !group ? null : action(group.length===1 ? group : group[0]+"–"+group.at(-1), () => {
+      if (group.length===1) add(group); else letters=group;
+    })), action("Back",home)];
+  }
+  return [action("I need water.", () => add((draft ? " " : "")+"I need water.")),
+    action("Review",draft.trim() ? () => { view="review"; } : null),
+    action("Spell by letter", () => { view="spell"; letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ "; }),
+    action("Delete character",draft ? () => { draft=draft.slice(0,-1); } : null)];
+}
+function draw() {
+  el("desktop").setAttribute("aria-pressed",String(mode==="desktop"));
+  el("composer").setAttribute("aria-pressed",String(mode==="composer"));
+  el("view").textContent = mode==="desktop" ? (opened ? apps[focus]+" open" : "Desktop navigation") :
+    view==="review" ? "Review message" : view==="spell" ? "Choose a letter" : "Compose a message";
+  el("context").textContent = mode==="desktop" ? "Focused app · "+apps[focus] : lastMessage ? "Last confirmed message · "+lastMessage : "Choose a phrase, spell a word, or type a draft.";
+  el("writing").hidden=mode!=="composer"; el("draft").value=draft; el("draft").readOnly=guided||view==="review";
+  el("targets").replaceChildren(...actions().map((item,i) => {
+    const b=document.createElement("button"), meta=document.createElement("small");
+    b.textContent=item?.name||"Unavailable"; meta.textContent=(i+1)+" · "+FREQUENCIES[i]+" Hz"; b.append(meta);
+    b.disabled=paused||guided||!item?.run; b.onclick=()=>select(i); return b;
+  }));
+  for (const id of ["desktop","composer","guide"]) el(id).disabled=guided;
+  el("pause").textContent=paused?"Resume":"Pause"; el("total").textContent=String(count); el("export").disabled=!events.length;
+}
+function clearEvidence() { gate.reset(); buffer=[]; generate=makeSimulator(); }
+function cancelPending() { pending?.resolve(false); pending=null; }
+function reset() {
+  token++; guided=false; cancelPending(); clearEvidence(); paused=false; mode="desktop"; focus=0;
+  opened=false; home(); draft=""; lastMessage=""; count=0; events=[]; el("events").replaceChildren();
+  el("notice").textContent="Ready"; draw();
+}
+function switchMode(next) { cancelPending(); clearEvidence(); mode=next; draw(); }
+function select(index) {
+  if (pending||paused||!actions()[index]?.run) return Promise.resolve(false);
+  return new Promise(resolve => { pending={index,resolve,started:performance.now()}; });
+}
+const meters=FREQUENCIES.map(hz=>{
+  const label=document.createElement("label"), meter=document.createElement("meter");
+  label.textContent=hz+" Hz"; meter.min=0; meter.max=1; label.append(meter); el("scores").append(label); return meter;
+});
+function tick() {
+  if (paused) return;
+  const target=pending && !gate.latched ? pending.index : -1;
+  buffer=buffer.concat(generate(41,target)).slice(-decoder.size);
+  const result=decoder.score(buffer);
+  meters.forEach((meter,i)=>{meter.value=result?.scores[i]||0;});
+  const decision=gate.update(result);
+  el("state").textContent=({warming:"Warming up",idle:"Waiting for focus",candidate:"Checking target",release:"Waiting for release",quality:"Check signal",commit:"Selection made"})[decision.state];
+  if (decision.state==="commit") {
+    const i=decision.index, item=actions()[i], active=pending;
+    pending=null;
+    if (item?.run) {
+      item.run(); count++;
+      events.push([new Date().toISOString(),mode,item.name,FREQUENCIES[i],result.scores[i].toFixed(4)]);
+      const li=document.createElement("li"); li.textContent=item.name; el("events").append(li);
+      el("notice").textContent="Selected "+item.name; draw();
+    }
+    active?.resolve(i===active.index && Boolean(item?.run));
+  } else if (pending && performance.now()-pending.started>6200) cancelPending();
+}
+async function guide() {
+  reset(); guided=true; const current=token; draw();
+  el("notice").textContent="Guided demo · waiting while idle";
+  await new Promise(resolve=>setTimeout(resolve,1600));
+  for (const [step,index] of [1,2,0,1,0].entries()) {
+    if (current!==token) return;
+    if (step===2) switchMode("composer");
+    if (!await select(index)) {
+      if (current===token) { guided=false; el("notice").textContent="Demo interrupted"; draw(); }
+      return;
+    }
+  }
+  if (current===token) { guided=false; el("notice").textContent="Demo complete"; draw(); }
+}
+function pause() {
+  token++; guided=false; cancelPending(); clearEvidence(); paused=!paused;
+  el("state").textContent=paused?"Paused":"Warming up"; draw();
+}
+el("guide").onclick=guide; el("pause").onclick=pause; el("reset").onclick=reset;
+el("desktop").onclick=()=>switchMode("desktop"); el("composer").onclick=()=>switchMode("composer");
+el("draft").oninput=()=>{cancelPending(); draft=el("draft").value; draw();};
+el("export").onclick=()=>{
+  const csv=[["time","mode","action","frequency_hz","score"],...events].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); const a=document.createElement("a");
+  a.href=url; a.download="ssvep-bci-headband-activity.csv"; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+window.addEventListener("keydown", e=>{
+  if (e.key==="Escape"&&!e.repeat) {pause();return;}
+  if (!guided&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target.tagName!=="TEXTAREA"&&/^[1-4]$/.test(e.key)) select(Number(e.key)-1);
+});
+reset(); setInterval(tick,160);
+if (new URLSearchParams(location.search).get("guided")==="1") void guide();
+</script></body></html>

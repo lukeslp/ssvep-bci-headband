@@ -1,0 +1,281 @@
+{
+ "benchmark/vertex": {
+  "n": 35,
+  "sets": 210,
+  "core_rank": 15,
+  "core_rank_ci": [
+   3,
+   49
+  ],
+  "rec_minus_core_fbcca": 0.005952380952380931,
+  "rec_minus_core_fbcca_ci": [
+   -0.02464285714285686,
+   0.037860119047619205
+  ],
+  "rec_minus_core_tdca": 0.015476190476190449,
+  "rec_minus_core_tdca_ci": [
+   -0.001547619047619076,
+   0.0346458333333333
+  ],
+  "best_with_poz": "POz+PO5+PO6+Oz",
+  "best_without_poz": "PO3+PO4+PO7+Oz",
+  "poz_gain": 0.0230952380952381,
+  "poz_gain_ci": [
+   -0.012979166666666658,
+   0.06464583333333332
+  ],
+  "poz_single_rank_of_10": 1
+ },
+ "benchmark/mastoids": {
+  "n": 35,
+  "sets": 210,
+  "core_rank": 46,
+  "core_rank_ci": [
+   18,
+   114
+  ],
+  "rec_minus_core_fbcca": 0.03416666666666662,
+  "rec_minus_core_fbcca_ci": [
+   -0.00393154761904758,
+   0.07559523809523788
+  ],
+  "rec_minus_core_tdca": 0.06440476190476194,
+  "rec_minus_core_tdca_ci": [
+   0.02963988095238098,
+   0.10632142857142854
+  ],
+  "best_with_poz": "POz+PO5+PO6+Oz",
+  "best_without_poz": "PO3+PO5+PO6+Oz",
+  "poz_gain": 0.02654761904761905,
+  "poz_gain_ci": [
+   -0.014407738095238102,
+   0.06714583333333332
+  ],
+  "poz_single_rank_of_10": 2
+ },
+ "benchmark/forehead": {
+  "n": 35,
+  "sets": 210,
+  "core_rank": 45,
+  "core_rank_ci": [
+   24,
+   123
+  ],
+  "rec_minus_core_fbcca": 0.036428571428571366,
+  "rec_minus_core_fbcca_ci": [
+   -0.0032172619047620265,
+   0.07881250000000005
+  ],
+  "rec_minus_core_tdca": 0.06428571428571431,
+  "rec_minus_core_tdca_ci": [
+   0.029636904761904753,
+   0.1061904761904762
+  ],
+  "best_with_poz": "POz+PO5+PO6+Oz",
+  "best_without_poz": "PO3+PO5+PO6+Oz",
+  "poz_gain": 0.024047619047619054,
+  "poz_gain_ci": [
+   -0.011074404761904758,
+   0.06204464285714277
+  ],
+  "poz_single_rank_of_10": 2
+ },
+ "beta/vertex": {
+  "n": 70,
+  "sets": 210,
+  "core_rank": 52,
+  "core_rank_ci": [
+   24,
+   91
+  ],
+  "rec_minus_core_fbcca": -0.024553571428571508,
+  "rec_minus_core_fbcca_ci": [
+   -0.042950892857142674,
+   -0.0050870535714284985
+  ],
+  "rec_minus_core_tdca": 0.005267857142857125,
+  "rec_minus_core_tdca_ci": [
+   -0.008037946428571436,
+   0.018035714285714256
+  ],
+  "best_with_poz": "POz+PO7+PO8+Oz",
+  "best_without_poz": "PO4+PO7+PO8+Oz",
+  "poz_gain": 0.012589285714285713,
+  "poz_gain_ci": [
+   -0.0024107142857142903,
+   0.027680803571428558
+  ],
+  "poz_single_rank_of_10": 2
+ },
+ "beta/mastoids": {
+  "n": 70,
+  "sets": 210,
+  "core_rank": 78,
+  "core_rank_ci": [
+   38,
+   115
+  ],
+  "rec_minus_core_fbcca": 0.0033035714285713502,
+  "rec_minus_core_fbcca_ci": [
+   -0.023662946428571457,
+   0.03393080357142823
+  ],
+  "rec_minus_core_tdca": 0.04848214285714287,
+  "rec_minus_core_tdca_ci": [
+   0.026694196428571446,
+   0.07232366071428571
+  ],
+  "best_with_poz": "POz+PO5+PO6+Oz",
+  "best_without_poz": "PO4+PO7+PO8+Oz",
+  "poz_gain": 0.01535714285714286,
+  "poz_gain_ci": [
+   -0.006430803571428581,
+   0.0375
+  ],
+  "poz_single_rank_of_10": 3
+ },
+ "beta/forehead": {
+  "n": 70,
+  "sets": 210,
+  "core_rank": 88,
+  "core_rank_ci": [
+   56,
+   140
+  ],
+  "rec_minus_core_fbcca": 0.0018749999999999045,
+  "rec_minus_core_fbcca_ci": [
+   -0.02624999999999994,
+   0.030095982142857206
+  ],
+  "rec_minus_core_tdca": 0.04267857142857143,
+  "rec_minus_core_tdca_ci": [
+   0.022765624999999998,
+   0.06241294642857144
+  ],
+  "best_with_poz": "POz+PO6+PO7+Oz",
+  "best_without_poz": "PO4+PO7+PO8+Oz",
+  "poz_gain": 0.006160714285714289,
+  "poz_gain_ci": [
+   -0.015002232142857147,
+   0.027770089285714276
+  ],
+  "poz_single_rank_of_10": 4
+ },
+ "eldbeta/vertex": {
+  "n": 100,
+  "sets": 210,
+  "core_rank": 57,
+  "core_rank_ci": [
+   22,
+   87
+  ],
+  "rec_minus_core_fbcca": -0.027142857142857135,
+  "rec_minus_core_fbcca_ci": [
+   -0.04507936507936495,
+   -0.008095238095238263
+  ],
+  "rec_minus_core_tdca": -0.0033333333333333414,
+  "rec_minus_core_tdca_ci": [
+   -0.019682539682539683,
+   0.010952380952380941
+  ],
+  "best_with_poz": "POz+PO8+O1+Oz",
+  "best_without_poz": "PO6+O1+Oz+O2",
+  "poz_gain": -0.019365079365079363,
+  "poz_gain_ci": [
+   -0.03969047619047619,
+   -0.0011071428571428714
+  ],
+  "poz_single_rank_of_10": 7
+ },
+ "eldbeta/mastoids": {
+  "n": 100,
+  "sets": 210,
+  "core_rank": 11,
+  "core_rank_ci": [
+   3,
+   37
+  ],
+  "rec_minus_core_fbcca": -0.023015873015873045,
+  "rec_minus_core_fbcca_ci": [
+   -0.04301587301587263,
+   -0.002857142857142661
+  ],
+  "rec_minus_core_tdca": 0.006825396825396826,
+  "rec_minus_core_tdca_ci": [
+   -0.007777777777777777,
+   0.021746031746031735
+  ],
+  "best_with_poz": "POz+PO6+O1+Oz",
+  "best_without_poz": "PO4+PO6+O1+Oz",
+  "poz_gain": 0.01825396825396825,
+  "poz_gain_ci": [
+   0.004126984126984128,
+   0.033182539682539654
+  ],
+  "poz_single_rank_of_10": 7
+ },
+ "eldbeta/forehead": {
+  "n": 100,
+  "sets": 210,
+  "core_rank": 35,
+  "core_rank_ci": [
+   9,
+   65
+  ],
+  "rec_minus_core_fbcca": -0.019206349206349116,
+  "rec_minus_core_fbcca_ci": [
+   -0.04159126984126997,
+   0.004444444444444145
+  ],
+  "rec_minus_core_tdca": 0.006825396825396838,
+  "rec_minus_core_tdca_ci": [
+   -0.00968253968253966,
+   0.02333730158730158
+  ],
+  "best_with_poz": "POz+PO6+O1+Oz",
+  "best_without_poz": "PO5+PO6+O1+Oz",
+  "poz_gain": 0.012222222222222232,
+  "poz_gain_ci": [
+   -0.00507936507936507,
+   0.02921031746031744
+  ],
+  "poz_single_rank_of_10": 8
+ },
+ "zhu/dry": {
+  "n": 102,
+  "fbcca": 0.06887254901960785,
+  "fbcca_ci": [
+   0.04770833333333334,
+   0.0911764705882353
+  ],
+  "tdca_3": 0.04746732026143789,
+  "tdca_3_ci": [
+   0.029656862745098024,
+   0.06683006535947711
+  ],
+  "tdca_9": 0.06854575163398692,
+  "tdca_9_ci": [
+   0.048037173202614386,
+   0.08978962418300651
+  ]
+ },
+ "zhu/wet": {
+  "n": 102,
+  "fbcca": 0.16241830065359472,
+  "fbcca_ci": [
+   0.13423202614379087,
+   0.19380514705882343
+  ],
+  "tdca_3": 0.14493464052287583,
+  "tdca_3_ci": [
+   0.1175612745098039,
+   0.1720731209150326
+  ],
+  "tdca_9": 0.12197712418300653,
+  "tdca_9_ci": [
+   0.09713439542483662,
+   0.14861111111111108
+  ]
+ }
+}

@@ -1,0 +1,62 @@
+<figure id="fig-states">
+  <div class="frame">
+    <svg viewBox="0 0 920 330" role="img" aria-labelledby="st-t st-d">
+      <title id="st-t">Arm, choose, confirm</title>
+      <desc id="st-d">Five states. Resting: nothing flickers. Armed: one small wake target flickers, or the person uses a residual switch. Choosing: the targets flicker and the decoder may decline to decide. Preview: flicker stops and the choice is shown. Done: the action runs and Undo stays on screen. Choosing falls back to Armed after four seconds without a confident decision. Preview returns to Choosing if the person looks at Cancel. Armed falls back to Resting after twenty seconds without a wake.</desc>
+      <defs>
+        <marker id="st-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+        <marker id="st-aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead-accent"/></marker>
+      </defs>
+      <g font-size="12.5">
+        <rect class="box" x="20" y="80" width="150" height="96" rx="12"/>
+        <text x="36" y="108" font-weight="700" font-size="15">Resting</text>
+        <text x="36" y="130" class="muted">nothing flickers;</text>
+        <text x="36" y="147" class="muted">screen is for reading</text>
+
+        <rect class="box" x="205" y="80" width="150" height="96" rx="12"/>
+        <text x="221" y="108" font-weight="700" font-size="15">Armed</text>
+        <text x="221" y="130" class="muted">one small wake target</text>
+        <text x="221" y="147" class="muted">or a residual switch</text>
+
+        <rect class="box-accent" x="390" y="80" width="150" height="96" rx="12"/>
+        <text x="406" y="108" font-weight="700" font-size="15">Choosing</text>
+        <text x="406" y="130" class="muted">targets flicker; the</text>
+        <text x="406" y="147" class="muted">decoder may abstain</text>
+
+        <rect class="box" x="575" y="80" width="150" height="96" rx="12"/>
+        <text x="591" y="108" font-weight="700" font-size="15">Preview</text>
+        <text x="591" y="130" class="muted">flicker stops; choice</text>
+        <text x="591" y="147" class="muted">shown, Cancel offered</text>
+
+        <rect class="box" x="760" y="80" width="140" height="96" rx="12"/>
+        <text x="776" y="108" font-weight="700" font-size="15">Done</text>
+        <text x="776" y="130" class="muted">action runs;</text>
+        <text x="776" y="147" class="muted">Undo stays visible</text>
+      </g>
+      <g font-size="11.5">
+        <path class="line" d="M170 112 H203" marker-end="url(#st-ah)"/>
+        <text x="187" y="60" text-anchor="middle" class="muted">wake held</text>
+        <text x="187" y="73" text-anchor="middle" class="muted">2 s, or switch</text>
+        <path class="line-accent" d="M355 112 H388" marker-end="url(#st-aha)"/>
+        <text x="372" y="66" text-anchor="middle" class="muted">confirmed</text>
+        <path class="line-accent" d="M540 112 H573" marker-end="url(#st-aha)"/>
+        <text x="557" y="60" text-anchor="middle" class="muted">confident</text>
+        <text x="557" y="73" text-anchor="middle" class="muted">decision</text>
+        <path class="line-accent" d="M725 112 H758" marker-end="url(#st-aha)"/>
+        <text x="742" y="60" text-anchor="middle" class="muted">no Cancel, or</text>
+        <text x="742" y="73" text-anchor="middle" class="muted">Confirm if risky</text>
+        <!-- back edges -->
+        <path class="line dash" d="M445 176 C445 230 300 230 300 178" marker-end="url(#st-ah)"/>
+        <text x="372" y="238" text-anchor="middle" class="muted">no decision in 4 s</text>
+        <path class="line dash" d="M630 176 C630 230 495 230 495 178" marker-end="url(#st-ah)"/>
+        <text x="562" y="238" text-anchor="middle" class="muted">looked at Cancel</text>
+        <path class="line dash" d="M830 176 C830 290 470 290 470 178" marker-end="url(#st-ah)"/>
+        <text x="650" y="282" text-anchor="middle" class="muted">next step (spelling continues)</text>
+        <path class="line dash" d="M250 176 C250 230 95 230 95 178" marker-end="url(#st-ah)"/>
+        <text x="172" y="238" text-anchor="middle" class="muted">20 s without wake</text>
+      </g>
+      <text x="20" y="316" font-size="12" class="muted">A caregiver stop and a look-away of a few seconds return to Resting from any state.</text>
+    </svg>
+  </div>
+  <figcaption>Solid arrows move toward an action; dashed arrows back out of one. The timings are starting points, to be tuned in long sessions of mixed use.</figcaption>
+</figure>

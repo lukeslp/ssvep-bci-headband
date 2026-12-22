@@ -1,0 +1,140 @@
+<figure id="fig-recordings">
+  <div class="frame">
+<svg viewBox="0 0 900 498" role="img" aria-labelledby="rec-t rec-d">
+<title id="rec-t">What a headband loses: accuracy by electrodes, channels and calibration</title>
+<desc id="rec-d">Dot plot of mean accuracy over 102 people, 12 targets, 1 second windows, from the public wearable headband dataset. Wet, 8 channels, the full headband: no calibration 70%, about 2 minutes of calibration 85%, about 5 minutes 92%. Dry, 8 channels, the full headband: no calibration 48%, about 2 minutes of calibration 58%, about 5 minutes 73%. Wet, 4 channels, O1, Oz, O2, POz: no calibration 48%, about 2 minutes of calibration 57%, about 5 minutes 71%. Dry, 4 channels, O1, Oz, O2, POz: no calibration 33%, about 2 minutes of calibration 39%, about 5 minutes 51%. Dry, 4 channels, POz, PO3, PO4, Oz (recommended): no calibration 40%, about 2 minutes of calibration 43%, about 5 minutes 58%. Dry, 3 channels, O1, Oz, O2: no calibration 21%, about 5 minutes 34%. Dry, 1 channel, Oz: no calibration 21%, about 5 minutes 27%.</desc>
+<style>
+#fig-recordings { --rec-mark: var(--accent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #fig-recordings { --rec-mark: #6f8ae6; } }
+:root[data-theme="dark"] #fig-recordings { --rec-mark: #6f8ae6; }
+#fig-recordings .grid { stroke: var(--rule); stroke-width: 1; }
+#fig-recordings .track { stroke: var(--rule); stroke-width: 3; stroke-linecap: round; }
+#fig-recordings .ring { fill: var(--surface); }
+#fig-recordings .m-none { fill: var(--surface); stroke: var(--rec-mark); stroke-width: 2.5; }
+#fig-recordings .m-short, #fig-recordings .m-full { fill: var(--rec-mark); }
+#fig-recordings .gate { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 5 4; }
+#fig-recordings .hit { fill: transparent; }
+#fig-recordings g.pt:hover .m-none, #fig-recordings g.pt:hover .m-short, #fig-recordings g.pt:hover .m-full { stroke: var(--ink); stroke-width: 2.5; }
+</style>
+<g font-size="12.5" transform="translate(0 16)">
+<circle class="m-none" cx="7" cy="7" r="6"/><text x="20" y="11.5">No calibration (FBCCA)</text>
+<path class="m-short" d="M7 0.5 L14 13 L0 13 Z" transform="translate(200 0)"/><text x="220" y="11.5">About 2 min (TDCA, 3 looks per target)</text>
+<rect class="m-full" x="0" y="1" width="12" height="12" rx="1.5" transform="translate(500 0)"/><text x="520" y="11.5">About 5 min (TDCA, 9 looks per target)</text>
+</g>
+<line class="grid" x1="360.0" y1="74" x2="360.0" y2="418"/>
+<text x="360.0" y="436" text-anchor="middle" font-size="12" class="muted mono">0</text>
+<line class="grid" x1="460.0" y1="74" x2="460.0" y2="418"/>
+<text x="460.0" y="436" text-anchor="middle" font-size="12" class="muted mono">20</text>
+<line class="grid" x1="560.0" y1="74" x2="560.0" y2="418"/>
+<text x="560.0" y="436" text-anchor="middle" font-size="12" class="muted mono">40</text>
+<line class="grid" x1="660.0" y1="74" x2="660.0" y2="418"/>
+<text x="660.0" y="436" text-anchor="middle" font-size="12" class="muted mono">60</text>
+<line class="grid" x1="760.0" y1="74" x2="760.0" y2="418"/>
+<text x="760.0" y="436" text-anchor="middle" font-size="12" class="muted mono">80</text>
+<line class="grid" x1="860.0" y1="74" x2="860.0" y2="418"/>
+<text x="860.0" y="436" text-anchor="middle" font-size="12" class="muted mono">100</text>
+<text x="610.0" y="456" text-anchor="middle" font-size="12.5" class="muted">percent correct, 12 targets, 1 s window, mean of 102 people</text>
+<line class="gate" x1="810.0" y1="68" x2="810.0" y2="418"/>
+<text x="804.0" y="64" text-anchor="end" font-size="12" class="muted">90% target</text>
+<text x="405.7" y="64" font-size="12" class="muted">chance 8%</text>
+<line class="grid" x1="401.7" y1="68" x2="401.7" y2="74"/>
+<text x="0" y="94" font-size="13.5" font-weight="600">Wet, 8 channels</text>
+<text x="0" y="111" font-size="12" class="muted">the full headband</text>
+<line class="track" x1="712.5" y1="96" x2="820.8" y2="96"/>
+<g class="pt"><title>Wet, 8 channels, the full headband. No calibration: 70%</title><circle class="hit" cx="712.5" cy="96" r="12"/>
+<circle class="ring" cx="712.5" cy="96" r="8.5"/><circle class="m-none" cx="712.5" cy="96" r="6"/>
+</g>
+<g class="pt"><title>Wet, 8 channels, the full headband. About 2 minutes of calibration: 85%</title><circle class="hit" cx="785.3" cy="96" r="12"/>
+<path class="ring" d="M785.3 85.5 L794.8 103.5 L775.8 103.5 Z"/><path class="m-short" d="M785.3 89 L792.3 102 L778.3 102 Z"/>
+</g>
+<g class="pt"><title>Wet, 8 channels, the full headband. About 5 minutes of calibration: 92%</title><circle class="hit" cx="820.8" cy="96" r="12"/>
+<rect class="ring" x="812.3" y="87.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="814.8" y="90" width="12" height="12" rx="1.5"/>
+</g>
+<text x="834.8" y="100.5" font-size="12.5" class="mono">92%</text>
+<text x="0" y="144" font-size="13.5" font-weight="600">Dry, 8 channels</text>
+<text x="0" y="161" font-size="12" class="muted">the full headband</text>
+<line class="track" x1="600.6" y1="146" x2="727.4" y2="146"/>
+<g class="pt"><title>Dry, 8 channels, the full headband. No calibration: 48%</title><circle class="hit" cx="600.6" cy="146" r="12"/>
+<circle class="ring" cx="600.6" cy="146" r="8.5"/><circle class="m-none" cx="600.6" cy="146" r="6"/>
+</g>
+<g class="pt"><title>Dry, 8 channels, the full headband. About 2 minutes of calibration: 58%</title><circle class="hit" cx="650.8" cy="146" r="12"/>
+<path class="ring" d="M650.8 135.5 L660.3 153.5 L641.3 153.5 Z"/><path class="m-short" d="M650.8 139 L657.8 152 L643.8 152 Z"/>
+</g>
+<g class="pt"><title>Dry, 8 channels, the full headband. About 5 minutes of calibration: 73%</title><circle class="hit" cx="727.4" cy="146" r="12"/>
+<rect class="ring" x="718.9" y="137.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="721.4" y="140" width="12" height="12" rx="1.5"/>
+</g>
+<text x="741.4" y="150.5" font-size="12.5" class="mono">73%</text>
+<text x="0" y="194" font-size="13.5" font-weight="600">Wet, 4 channels</text>
+<text x="0" y="211" font-size="12" class="muted">O1, Oz, O2, POz</text>
+<line class="track" x1="601.2" y1="196" x2="714.2" y2="196"/>
+<g class="pt"><title>Wet, 4 channels, O1, Oz, O2, POz. No calibration: 48%</title><circle class="hit" cx="601.2" cy="196" r="12"/>
+<circle class="ring" cx="601.2" cy="196" r="8.5"/><circle class="m-none" cx="601.2" cy="196" r="6"/>
+</g>
+<g class="pt"><title>Wet, 4 channels, O1, Oz, O2, POz. About 2 minutes of calibration: 57%</title><circle class="hit" cx="645.5" cy="196" r="12"/>
+<path class="ring" d="M645.5 185.5 L655.0 203.5 L636.0 203.5 Z"/><path class="m-short" d="M645.5 189 L652.5 202 L638.5 202 Z"/>
+</g>
+<g class="pt"><title>Wet, 4 channels, O1, Oz, O2, POz. About 5 minutes of calibration: 71%</title><circle class="hit" cx="714.2" cy="196" r="12"/>
+<rect class="ring" x="705.7" y="187.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="708.2" y="190" width="12" height="12" rx="1.5"/>
+</g>
+<text x="728.2" y="200.5" font-size="12.5" class="mono">71%</text>
+<text x="0" y="244" font-size="13.5" font-weight="600">Dry, 4 channels</text>
+<text x="0" y="261" font-size="12" class="muted">O1, Oz, O2, POz</text>
+<line class="track" x1="527.2" y1="246" x2="616.2" y2="246"/>
+<g class="pt"><title>Dry, 4 channels, O1, Oz, O2, POz. No calibration: 33%</title><circle class="hit" cx="527.2" cy="246" r="12"/>
+<circle class="ring" cx="527.2" cy="246" r="8.5"/><circle class="m-none" cx="527.2" cy="246" r="6"/>
+</g>
+<g class="pt"><title>Dry, 4 channels, O1, Oz, O2, POz. About 2 minutes of calibration: 39%</title><circle class="hit" cx="552.9" cy="246" r="12"/>
+<path class="ring" d="M552.9 235.5 L562.4 253.5 L543.4 253.5 Z"/><path class="m-short" d="M552.9 239 L559.9 252 L545.9 252 Z"/>
+</g>
+<g class="pt"><title>Dry, 4 channels, O1, Oz, O2, POz. About 5 minutes of calibration: 51%</title><circle class="hit" cx="616.2" cy="246" r="12"/>
+<rect class="ring" x="607.8" y="237.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="610.2" y="240" width="12" height="12" rx="1.5"/>
+</g>
+<text x="630.2" y="250.5" font-size="12.5" class="mono">51%</text>
+<text x="0" y="294" font-size="13.5" font-weight="600">Dry, 4 channels</text>
+<text x="0" y="311" font-size="12" class="muted">POz, PO3, PO4, Oz (recommended)</text>
+<line class="track" x1="561.6" y1="296" x2="650.5" y2="296"/>
+<g class="pt"><title>Dry, 4 channels, POz, PO3, PO4, Oz (recommended). No calibration: 40%</title><circle class="hit" cx="561.6" cy="296" r="12"/>
+<circle class="ring" cx="561.6" cy="296" r="8.5"/><circle class="m-none" cx="561.6" cy="296" r="6"/>
+</g>
+<g class="pt"><title>Dry, 4 channels, POz, PO3, PO4, Oz (recommended). About 2 minutes of calibration: 43%</title><circle class="hit" cx="576.7" cy="296" r="12"/>
+<path class="ring" d="M576.7 285.5 L586.2 303.5 L567.2 303.5 Z"/><path class="m-short" d="M576.7 289 L583.7 302 L569.7 302 Z"/>
+</g>
+<g class="pt"><title>Dry, 4 channels, POz, PO3, PO4, Oz (recommended). About 5 minutes of calibration: 58%</title><circle class="hit" cx="650.5" cy="296" r="12"/>
+<rect class="ring" x="642.0" y="287.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="644.5" y="290" width="12" height="12" rx="1.5"/>
+</g>
+<text x="664.5" y="300.5" font-size="12.5" class="mono">58%</text>
+<text x="0" y="344" font-size="13.5" font-weight="600">Dry, 3 channels</text>
+<text x="0" y="361" font-size="12" class="muted">O1, Oz, O2</text>
+<line class="track" x1="465.8" y1="346" x2="532.0" y2="346"/>
+<g class="pt"><title>Dry, 3 channels, O1, Oz, O2. No calibration: 21%</title><circle class="hit" cx="465.8" cy="346" r="12"/>
+<circle class="ring" cx="465.8" cy="346" r="8.5"/><circle class="m-none" cx="465.8" cy="346" r="6"/>
+</g>
+<g class="pt"><title>Dry, 3 channels, O1, Oz, O2. About 5 minutes of calibration: 34%</title><circle class="hit" cx="532.0" cy="346" r="12"/>
+<rect class="ring" x="523.5" y="337.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="526.0" y="340" width="12" height="12" rx="1.5"/>
+</g>
+<text x="546.0" y="350.5" font-size="12.5" class="mono">34%</text>
+<text x="0" y="394" font-size="13.5" font-weight="600">Dry, 1 channel</text>
+<text x="0" y="411" font-size="12" class="muted">Oz</text>
+<line class="track" x1="462.9" y1="396" x2="497.4" y2="396"/>
+<g class="pt"><title>Dry, 1 channel, Oz. No calibration: 21%</title><circle class="hit" cx="462.9" cy="396" r="12"/>
+<circle class="ring" cx="462.9" cy="396" r="8.5"/><circle class="m-none" cx="462.9" cy="396" r="6"/>
+</g>
+<g class="pt"><title>Dry, 1 channel, Oz. About 5 minutes of calibration: 27%</title><circle class="hit" cx="497.4" cy="396" r="12"/>
+<rect class="ring" x="488.9" y="387.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="491.4" y="390" width="12" height="12" rx="1.5"/>
+</g>
+<text x="511.4" y="400.5" font-size="12.5" class="mono">27%</text>
+</svg>
+  </div>
+  <figcaption>Mean accuracy over the 102 people in the public wearable dataset (Zhu et al. 2021), who each wore the same eight-channel headband once with gel and once with dry pins. Shape, not color, separates the three calibration levels. Four-channel and single-channel rows are subsets of the same recordings, so they share its forehead reference. The recommended four were chosen from these same people (a split-half check put the optimism at two points or less); the best-scoring dry set, POz, PO4, PO5 and PO6, was 2 to 3 points higher but lopsided. About 2 minutes means 36 looks of 2 s each plus cues; about 5 minutes, 108.</figcaption>
+</figure>
+<div class="table-wrap"><table class="dense">
+<caption class="sr-only">Accuracy and people at or above 90%, by configuration</caption>
+<thead><tr><th scope="col">Electrodes and channels</th><th scope="col" class="n">No calibration</th><th scope="col" class="n">About 2 min</th><th scope="col" class="n">About 5 min</th><th scope="col" class="n">People at 90% or better, about 5 min, 1 s (of 102)</th></tr></thead><tbody>
+<tr><td>Wet, 8 channels: the full headband</td><td class="n">70%</td><td class="n">85%</td><td class="n">92%</td><td class="n">77</td></tr>
+<tr><td>Dry, 8 channels: the full headband</td><td class="n">48%</td><td class="n">58%</td><td class="n">73%</td><td class="n">37</td></tr>
+<tr><td>Wet, 4 channels: O1, Oz, O2, POz</td><td class="n">48%</td><td class="n">57%</td><td class="n">71%</td><td class="n">31</td></tr>
+<tr><td>Dry, 4 channels: O1, Oz, O2, POz</td><td class="n">33%</td><td class="n">39%</td><td class="n">51%</td><td class="n">13</td></tr>
+<tr><td>Dry, 4 channels: POz, PO3, PO4, Oz (recommended)</td><td class="n">40%</td><td class="n">43%</td><td class="n">58%</td><td class="n">18</td></tr>
+<tr><td>Dry, 3 channels: O1, Oz, O2</td><td class="n">21%</td><td class="n">not run</td><td class="n">34%</td><td class="n">3</td></tr>
+<tr><td>Dry, 1 channel: Oz</td><td class="n">21%</td><td class="n">not run</td><td class="n">27%</td><td class="n">1</td></tr>
+</tbody></table></div>

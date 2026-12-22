@@ -1,0 +1,13 @@
+{
+  "name": "ssvep-timing-rig",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Photodiode timing rig: firmware, stimulus page and analyzer that check whether a display delivers frame-accurate SSVEP flicker",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "analyze": "node cli.js"
+  },
+  "author": "Luke Steuber",
+  "license": "MIT"
+}

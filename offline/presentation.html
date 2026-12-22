@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSVEP BCI Headband · Experimental planning presentation</title><style>
+:root{color-scheme:dark;font:16px/1.5 "Inter",system-ui,sans-serif;color:#e4eaf0;background:#101921;--accent:#73e3cb;--muted:#b1c4d0}
+*{box-sizing:border-box}body{margin:0}main{width:min(1080px,100%);margin:auto;padding:clamp(18px,4vw,54px)}
+header,nav{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}header{justify-content:space-between}
+h1,h2{line-height:1.1;letter-spacing:-.035em;margin:.35em 0}h1{font-size:clamp(2.6rem,6vw,5rem)}h2{font-size:1.6rem}p{color:var(--muted)}.intro{max-width:60ch;font-size:1.18rem}.label{color:var(--accent);letter-spacing:.12em;font:700 .78rem/1.5 monospace;text-transform:uppercase;margin:0 0 .55rem}
+a{color:var(--accent)}button,textarea{background:#213340;border:1px solid #526e7e;border-radius:6px;color:inherit;font:inherit;padding:.55rem .9rem}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button[aria-pressed=true],#guide{color:#102722;background:var(--accent)}.layout{display:grid;grid-template-columns:1.6fr 1fr;gap:1rem}
+section{background:#172630;border:1px solid #344c5b;border-radius:12px;margin:1rem 0 0;padding:clamp(14px,2vw,26px)}
+#targets{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}#targets button{text-align:left;min-height:58px}#targets small{display:block;color:var(--accent)}
+meter{width:100%;display:block;margin:0 0 6px;accent-color:var(--accent)}textarea{width:100%;margin:.4rem 0 .8rem}#events{padding-left:1.3rem}button:enabled:hover{border-color:var(--accent)}
+.slide{min-height:400px;display:grid;align-content:center;gap:1rem}.slide h2{font-size:clamp(2.1rem,5vw,3.8rem)}.slide p,.slide li{max-width:64ch;font-size:1.13rem}.slide img{width:min(100%,540px)}[hidden]{display:none!important}summary{cursor:pointer;color:var(--accent)}footer{margin-top:1rem}
+@media(max-width:660px){.layout{grid-template-columns:1fr}}
+@media print{@page{size:12in 6.75in;margin:0}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}main.deck{padding:0;width:100%}.deck header,.deck nav,.deck footer,.deck details,.deck .start-demo{display:none}.deck .slide,.deck .slide[hidden]{display:grid!important;margin:0;padding:.65in;min-height:6.75in;border:0;border-radius:0;break-after:page}.deck .slide:last-of-type{break-after:auto}.slide h2{font-size:36pt}}
+
+</style></head>
+<body><main class="deck"><header><div><p class="label">Experimental planning</p><h1>SSVEP BCI Headband</h1></div><a href="index.html">Open simulator</a></header>
+<section class="slide"><p class="label">Experimental planning</p><h2>Computer access with a screen and an EEG headband</h2>
+<p>A four-choice interface can navigate a desktop or build a message. The practical question is whether a person can depend on those choices across days.</p><details><summary>Speaker notes</summary><p>The public walkthrough models a desktop in a browser. Recorded EEG provides a separate check on the decoder.</p></details></section>
+<section class="slide" hidden><p class="label">Signal and selection</p><h2>How a visual rhythm becomes a command</h2><ol><li>Each target has a distinct visual frequency.</li><li>Posterior EEG can contain the attended rhythm and its harmonics.</li><li>The decoder scores the alternatives over 1.25 seconds.</li><li>Two sufficiently strong, separated scores for the same target trigger a command.</li></ol><details><summary>Speaker notes</summary><p>Weak evidence leaves the gate idle. Two quiet windows release a held selection. Simulated attention follows the same analysis path as the recorded-data replay.</p></details></section>
+<section class="slide" hidden><p class="label">Wearable evidence</p><h2>Lab accuracy and day-to-day access</h2><p>In a dry-headband study, 11 healthy participants averaged 93.2% accuracy on 12 targets. In two late-stage ALS cases, mean spelling accuracy was 57% and 65% across sessions.</p><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6168577/">Dry headband study</a> · <a href="https://doi.org/10.3389/fnhum.2020.595890">ALS spelling study</a></p><details><summary>Speaker notes</summary><p>Different participants, tasks and algorithms make the study means unsuitable for a head-to-head comparison. Each ALS participant performed better in their best session.</p></details></section>
+<section class="slide" hidden><p class="label">Communication design</p><h2>Fewer selections can shorten a message</h2><p>Rutgers’ ChatBCI-Assist paired a screen-based P300 speller with local word and phrase suggestions. A small SSVEP menu can also offer common phrases, a letter path, editing, and explicit confirmation.</p><p><a href="https://doi.org/10.1109/TBME.2026.3693965">ChatBCI-Assist study</a></p><details><summary>Speaker notes</summary><p>A P300 responds to a transient highlight. An SSVEP tracks a sustained visual rhythm. Both can support selection in a communication interface.</p></details></section>
+<section class="slide" hidden><p class="label">Published EEG · ten participants</p><h2>372 correct, five wrong, 223 unanswered</h2><p>Across 600 intended trials, 62% ended in the correct command. Individual results ranged from 3/60 to 60/60. A command also fired on 87 of 1,200 trials cued to one of eight other flashing targets.</p><p><a href="https://doi.org/10.1371/journal.pone.0140703">Source recordings and experiment</a></p><details><summary>Speaker notes</summary><p>372 of 377 accepted responses were correct, or 98.7%. The 223 unanswered trials matter for access. Attending to a different flashing target tests frequency confusion. Ordinary idle errors need a separate measurement.</p></details></section>
+<section class="slide" hidden><p class="label">Synthetic walkthrough</p><h2>From inbox navigation to a confirmed phrase</h2><p>Five decoded selections advance to Inbox, open it, compose “I need water.”, review the message, and confirm it. The guide records confirmation silently.</p><p class="start-demo"><a href="index.html?guided=1">Run guided demo →</a></p><details><summary>Speaker notes</summary><p>The four targets remain visually still. Software generates three posterior channels during the demonstration. Manual message confirmation can use an installed browser speech voice.</p></details></section>
+<section class="slide" hidden><p class="label">Planned evaluation</p><h2>Measure the cost of a missed or unwanted command</h2><ul><li>Verify emitted light with a photodiode and synchronize EEG markers.</li><li>Repeat after removing and reseating the headband.</li><li>Measure successful messages, setup time, fatigue, corrections and unintended commands per idle hour.</li></ul><details><summary>Speaker notes</summary><p>Compare tasks with the participant’s current best access method. Headband performance, comfort and display timing require measurements in the intended setting.</p></details></section>
+<footer><nav><button id="previous">Previous</button><output id="counter" aria-live="polite"></output><button id="next">Next</button></nav></footer></main>
+<script type="module">
+const slides=[...document.querySelectorAll(".slide")];
+const previous=document.querySelector("#previous"), next=document.querySelector("#next");
+let current=0;
+function render(index) {
+  current=Math.min(Math.max(index,0),slides.length-1);
+  slides.forEach((s,i)=>{s.hidden=i!==current;});
+  previous.disabled=current===0; next.disabled=current===slides.length-1;
+  document.querySelector("#counter").textContent=(current+1)+" / "+slides.length;
+}
+previous.onclick=()=>render(current-1); next.onclick=()=>render(current+1);
+window.addEventListener("keydown",e=>{
+  const i={ArrowLeft:current-1,ArrowRight:current+1,Home:0,End:slides.length-1}[e.key];
+  if(i!==undefined) {e.preventDefault();render(i);}
+});
+render(0);
+</script></body></html>

@@ -1,0 +1,39 @@
+# Recordings stay out of git; the scripts and manifests that fetch them stay in.
+data/*
+!data/*.sh
+!data/eldbeta/
+data/eldbeta/*
+!data/eldbeta/manifest.txt
+!data/zhu2021-wearable/
+data/zhu2021-wearable/*
+!data/zhu2021-wearable/manifest.txt
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+
+# Execution logs and disposable per-participant benchmark caches.
+*.log
+/bench/results/**/S[0-9]*.json
+
+# Assembled reports; keep their sources.
+/report/ssvep-report.html
+/recordings/
+/replay.csv
+*.mat
+
+# Pico firmware build output.
+/rig/firmware/build/
+/rig/firmware/**/build/
+/rig/firmware/**/*.uf2
+/rig/firmware/**/*.elf
+/rig/firmware/**/*.bin
+/rig/firmware/**/*.hex
+/rig/firmware/**/*.map
+/rig/firmware/**/*.o
+
+# Editor temporary files.
+*.swp
+*.swo
+*~

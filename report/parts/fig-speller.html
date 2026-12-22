@@ -1,0 +1,21 @@
+<figure id="fig-speller">
+    <div class="speller" role="img" aria-label="A twelve-target speller. A message bar reads: I'd like some wat. The top row offers four predicted words, water, watching, what and wait, with water selected. The middle row holds four letter groups: A to F, G to L, M to R, S to X. The bottom row holds Y Z and punctuation, Space, Undo and Speak. Each key shows its flicker frequency.">
+      <div class="msg">I'd like some wat<span class="caret"></span></div>
+      <div class="grid">
+        <div class="key word chosen"><span class="k">water</span><span class="f">10.25 Hz</span></div>
+        <div class="key word"><span class="k">watching</span><span class="f">13.75 Hz</span></div>
+        <div class="key word"><span class="k">what</span><span class="f">11.25 Hz</span></div>
+        <div class="key word"><span class="k">wait</span><span class="f">13.25 Hz</span></div>
+        <div class="key"><span class="k">A B C D E F</span><span class="f">11.75 Hz</span></div>
+        <div class="key"><span class="k">G H I J K L</span><span class="f">9.25 Hz</span></div>
+        <div class="key"><span class="k">M N O P Q R</span><span class="f">14.75 Hz</span></div>
+        <div class="key"><span class="k">S T U V W X</span><span class="f">9.75 Hz</span></div>
+        <div class="key"><span class="k">Y Z . , ?</span><span class="f">14.25 Hz</span></div>
+        <div class="key cmd"><span class="k">Space</span><span class="f">12.75 Hz</span></div>
+        <div class="key cmd"><span class="k">Undo</span><span class="f">10.75 Hz</span></div>
+        <div class="key cmd"><span class="k">Speak</span><span class="f">12.25 Hz</span></div>
+      </div>
+      <div class="legend"><span>Solid border: words and letters</span><span>Dashed border: commands</span><span>Inset outline and "selected": the current choice</span></div>
+    </div>
+    <figcaption>A twelve-target layout. This is a static mockup; nothing here flickers. The frequencies are the twelve from the largest public dry-electrode dataset (Zhu et al. 2021, 9.25 to 14.75 Hz in 0.5 Hz steps), so its recordings can seed models trained across people, and neighboring keys differ by at least 1.5 Hz. Choosing a letter group puts its six letters on the same twelve positions, with the other six slots holding fresh predictions.</figcaption>
+  </figure>

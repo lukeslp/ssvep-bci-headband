@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSVEP BCI Headband · Experimental planning</title><link rel="stylesheet" href="style.css"></head>
+<body><main><header><div><p class="label">Experimental planning</p><h1>SSVEP BCI Headband</h1></div><a href="presentation.html">Presentation ↗</a></header>
+<p class="intro">Four frequency-tagged targets for computer control and communication. This demonstration generates EEG in software and keeps the targets still.</p>
+<nav><button id="guide">Run guided demo</button><button id="pause">Pause</button><button id="reset">Reset</button></nav>
+<div class="layout"><section><p class="label">Workspace</p><nav><button id="desktop">Desktop</button><button id="composer">Communication</button></nav>
+<h2 id="view"></h2><p id="context"></p><div id="writing" hidden><label for="draft">Message draft</label><textarea id="draft" rows="2"></textarea></div>
+<div id="targets"></div><p>Click a target or press 1–4 to simulate attention. Escape pauses the session.</p></section>
+<section><p class="label">Decoder monitor</p><h2 id="state" role="status">Warming up</h2><p>O1 · Oz · O2 &nbsp; / &nbsp; 256 Hz</p><div id="scores"></div><p><strong id="total">0</strong> selections</p></section></div>
+<section><p class="label">Session</p><h2 id="notice" role="status">Ready</h2><ol id="events"></ol><button id="export">Export activity CSV</button></section>
+</main><script type="module" src="app.mjs"></script></body></html>

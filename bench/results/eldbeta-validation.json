@@ -1,0 +1,70 @@
+{
+ "n": 100,
+ "paper": {
+  "tdca_1s": 0.925,
+  "etrca_1s": 0.868,
+  "fbcca_5s": 0.917,
+  "cca_5s": 0.854
+ },
+ "label_check": [
+  {
+   "label_hz": 8.0,
+   "peak_hz": 7.988,
+   "match": true
+  },
+  {
+   "label_hz": 9.5,
+   "peak_hz": 9.483,
+   "match": true
+  },
+  {
+   "label_hz": 11.0,
+   "peak_hz": 10.986,
+   "match": true
+  },
+  {
+   "label_hz": 8.5,
+   "peak_hz": 8.492,
+   "match": true
+  },
+  {
+   "label_hz": 10.0,
+   "peak_hz": 9.987,
+   "match": true
+  },
+  {
+   "label_hz": 11.5,
+   "peak_hz": 11.49,
+   "match": true
+  },
+  {
+   "label_hz": 9.0,
+   "peak_hz": 8.995,
+   "match": true
+  },
+  {
+   "label_hz": 10.5,
+   "peak_hz": 10.49,
+   "match": true
+  },
+  {
+   "label_hz": 12.0,
+   "peak_hz": 11.993,
+   "match": true
+  }
+ ],
+ "zerophase": {
+  "fbcca_1s": 0.649047619047619,
+  "fbcca_5s": 0.9128571428571428,
+  "cca_5s": 0.8536507936507935,
+  "etrca_1s": 0.8723809523809524,
+  "tdca_1s": 0.9242857142857142
+ },
+ "causal": {
+  "fbcca_1s": 0.6304761904761904,
+  "fbcca_5s": 0.9130158730158731,
+  "cca_5s": 0.8541269841269841,
+  "etrca_1s": 0.8703174603174604,
+  "tdca_1s": 0.9201587301587302
+ }
+}

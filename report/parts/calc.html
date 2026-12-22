@@ -1,0 +1,73 @@
+<form class="calc" id="calc" aria-labelledby="calc-title" onsubmit="return false">
+  <fieldset>
+    <legend id="calc-title">Speed from accuracy, targets and time</legend>
+    <div class="presets" role="group" aria-label="Example scenarios">
+      <button type="button" data-n="12" data-p="63" data-w="2" data-g="1" data-s="1.6" aria-pressed="false">Dry, no calibration</button>
+      <button type="button" data-n="12" data-p="73" data-w="1" data-g="1" data-s="1.6" aria-pressed="false">Dry, 5 min calibration</button>
+      <button type="button" data-n="12" data-p="93" data-w="1" data-g="1" data-s="1.6" aria-pressed="false">Dry, best published</button>
+      <button type="button" data-n="4" data-p="90" data-w="3" data-g="1.5" data-s="2.5" aria-pressed="false">Four large targets</button>
+      <button type="button" data-n="40" data-p="90" data-w="1" data-g="0.5" data-s="1" aria-pressed="false">Lab speller, wet cap</button>
+    </div>
+    <label for="c-n">Targets on screen <span class="v" id="c-n-v"></span>
+      <input type="range" id="c-n" min="2" max="40" step="1" value="12">
+    </label>
+    <label for="c-p">Accuracy <span class="v" id="c-p-v"></span>
+      <input type="range" id="c-p" min="50" max="100" step="1" value="90">
+    </label>
+    <label for="c-w">Flicker window per selection (s) <span class="v" id="c-w-v"></span>
+      <input type="range" id="c-w" min="0.5" max="5" step="0.25" value="2">
+    </label>
+    <label for="c-g">Gaze shift and feedback between selections (s) <span class="v" id="c-g-v"></span>
+      <input type="range" id="c-g" min="0" max="3" step="0.25" value="1">
+    </label>
+    <label for="c-s">Selections per character <span class="v" id="c-s-v"></span>
+      <input type="range" id="c-s" min="1" max="3" step="0.1" value="1.6">
+    </label>
+  </fieldset>
+  <div class="out" aria-live="polite">
+    <div class="stat"><span>Bits per selection</span><b id="o-b">0</b></div>
+    <div class="stat"><span>ITR (bits per minute)</span><b id="o-itr">0</b></div>
+    <div class="stat"><span>Selections per minute</span><b id="o-spm">0</b></div>
+    <div class="stat"><span>Corrected characters per minute</span><b id="o-cpm">0</b></div>
+    <p class="note">ITR uses the Wolpaw formula with the full time per selection (window plus gaze shift), which is how online results should be reported. Corrected characters assume each error costs one Undo and one redo, so useful selections scale with 2P &minus; 1. Selections per character near 1.6 reflects a grouped speller with word prediction; a 40-key keyboard with no prediction is about 1.0. These are planning estimates, not measurements.</p>
+  </div>
+</form>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ids = ['c-n', 'c-p', 'c-w', 'c-g', 'c-s'];
+  function bits(n, p) {
+    if (p <= 1 / n) return 0;
+    if (p >= 1) return Math.log2(n);
+    return Math.log2(n) + p * Math.log2(p) + (1 - p) * Math.log2((1 - p) / (n - 1));
+  }
+  function update() {
+    const n = +$('c-n').value, p = +$('c-p').value / 100, w = +$('c-w').value, g = +$('c-g').value, s = +$('c-s').value;
+    $('c-n-v').textContent = n;
+    $('c-p-v').textContent = Math.round(p * 100) + '%';
+    $('c-w-v').textContent = w.toFixed(2);
+    $('c-g-v').textContent = g.toFixed(2);
+    $('c-s-v').textContent = s.toFixed(1);
+    const b = bits(n, p);
+    const t = w + g;
+    const spm = 60 / t;
+    $('o-b').textContent = b.toFixed(2);
+    $('o-itr').textContent = (b * spm).toFixed(1);
+    $('o-spm').textContent = spm.toFixed(1);
+    $('o-cpm').textContent = Math.max(0, (spm * (2 * p - 1)) / s).toFixed(1);
+  }
+  ids.forEach((id) => $(id).addEventListener('input', () => {
+    document.querySelectorAll('#calc .presets button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    update();
+  }));
+  document.querySelectorAll('#calc .presets button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset;
+      $('c-n').value = v.n; $('c-p').value = v.p; $('c-w').value = v.w; $('c-g').value = v.g; $('c-s').value = v.s;
+      document.querySelectorAll('#calc .presets button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      update();
+    });
+  });
+  update();
+})();
+</script>

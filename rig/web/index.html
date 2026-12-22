@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Display Timing Rig</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #f7f7f5; --surface: #ffffff; --ink: #1c1d1f; --ink-2: #4a4d52; --muted: #6b6f76;
+  --line: #d9dadd; --grid: #e7e8ea; --accent: #2a4bb0; --accent-ink: #ffffff;
+  --mark: #2a4bb0; --mark-2: #8a8f98; --band: #e3e9f8;
+  --pass: #1f7a3d; --fail: #b3261e; --warn: #8a5a00; --info: #4a4d52;
+  --pass-bg: #e6f3ea; --fail-bg: #fbe9e7; --warn-bg: #fdf3dc; --info-bg: #eef0f2;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131416; --surface: #1c1d20; --ink: #ececee; --ink-2: #c4c6ca; --muted: #9a9ea6;
+    --line: #34363b; --grid: #2a2c30; --accent: #6f8ae6; --accent-ink: #0d0f14;
+    --mark: #6f8ae6; --mark-2: #8a8f98; --band: #222a40;
+    --pass: #6cc28a; --fail: #f08a80; --warn: #e3b55a; --info: #c4c6ca;
+    --pass-bg: #18291e; --fail-bg: #331b19; --warn-bg: #2f2512; --info-bg: #232529;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131416; --surface: #1c1d20; --ink: #ececee; --ink-2: #c4c6ca; --muted: #9a9ea6;
+  --line: #34363b; --grid: #2a2c30; --accent: #6f8ae6; --accent-ink: #0d0f14;
+  --mark: #6f8ae6; --mark-2: #8a8f98; --band: #222a40;
+  --pass: #6cc28a; --fail: #f08a80; --warn: #e3b55a; --info: #c4c6ca;
+  --pass-bg: #18291e; --fail-bg: #331b19; --warn-bg: #2f2512; --info-bg: #232529;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+h2 { font-size: 1.15rem; margin: 0 0 12px; }
+h3 { font-size: 1rem; margin: 20px 0 8px; }
+p { margin: 0 0 12px; }
+.lede { color: var(--ink-2); max-width: 64ch; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-top: 16px; }
+.step { color: var(--muted); font-weight: 600; margin-right: 6px; }
+button, select, input[type="number"] { font: inherit; }
+button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 9px 14px; cursor: pointer; min-height: 44px; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+label { color: var(--ink-2); }
+select, input[type="number"] { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--surface); color: var(--ink); min-height: 44px; }
+.hint { color: var(--muted); font-size: 0.92rem; }
+.status { font-weight: 600; }
+.meter { margin: 14px 0 6px; }
+.meter-track { position: relative; height: 18px; border-radius: 9px; background: var(--grid); overflow: hidden; }
+.meter-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--mark); }
+.meter-band { position: absolute; top: 0; bottom: 0; left: 60%; width: 25%; border-left: 2px solid var(--ink-2); border-right: 2px solid var(--ink-2); }
+.meter-read { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 0.92rem; }
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 12px; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+ul.check { margin: 0 0 12px; padding-left: 20px; }
+ul.check li { margin: 2px 0; }
+.warnbox { border-left: 4px solid var(--warn); background: var(--warn-bg); padding: 10px 12px; border-radius: 6px; margin: 12px 0 0; }
+.gate { border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; font-weight: 600; }
+.gate.pass { background: var(--pass-bg); color: var(--pass); }
+.gate.fail { background: var(--fail-bg); color: var(--fail); }
+.gate small { display: block; font-weight: 400; color: var(--ink-2); margin-top: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td.num { font-variant-numeric: tabular-nums; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; border-radius: 6px; padding: 2px 8px; }
+.badge.pass { color: var(--pass); background: var(--pass-bg); }
+.badge.fail { color: var(--fail); background: var(--fail-bg); }
+.badge.warn { color: var(--warn); background: var(--warn-bg); }
+.badge.info { color: var(--info); background: var(--info-bg); }
+.detail { color: var(--ink-2); }
+.scroll { overflow-x: auto; }
+figure { margin: 20px 0 0; }
+figcaption { color: var(--ink-2); font-size: 0.92rem; margin-bottom: 6px; }
+svg.chart { display: block; width: 100%; height: auto; }
+svg.chart text { fill: var(--muted); font: 12px system-ui, sans-serif; }
+svg.chart .axis { stroke: var(--line); }
+svg.chart .gridline { stroke: var(--grid); }
+svg.chart .mark { fill: var(--mark); stroke: var(--surface); stroke-width: 2; }
+svg.chart .ref { stroke: var(--mark-2); stroke-dasharray: 4 4; fill: none; stroke-width: 2; }
+svg.chart .fitline { stroke: var(--mark); fill: none; stroke-width: 2; }
+svg.chart .band { fill: var(--band); }
+svg.chart .event { fill: var(--fail); stroke: var(--surface); stroke-width: 2; }
+svg.chart .stall { fill: none; stroke: var(--ink-2); stroke-width: 2; }
+details { margin-top: 8px; }
+summary { cursor: pointer; color: var(--ink-2); min-height: 32px; }
+.notes li { color: var(--ink-2); }
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 24px; }
+/* Test stage: full-screen canvas while a test runs. */
+#stage { position: fixed; inset: 0; width: 100vw; height: 100vh; background: #000; display: none; cursor: none; z-index: 10; }
+#stage.on { display: block; }
+#progress { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 11; color: #6b6f76; font: 13px system-ui, sans-serif; display: none; pointer-events: none; }
+#progress.on { display: block; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 560px) { dl.facts { grid-template-columns: 1fr; } dl.facts dd { margin-bottom: 6px; } }
+</style>
+</head>
+<body>
+<main id="ui">
+  <header>
+    <h1>Display timing rig</h1>
+    <p class="lede">Checks that this screen shows SSVEP flicker at the frequencies, phases and frame times the decoder assumes. A photodiode taped over a corner patch reads the light. This page runs the test and grades it against the Phase 0 gate: frequency within 0.01 Hz, and no unexplained dropped frames in 10 minutes.</p>
+  </header>
+
+  <section aria-labelledby="h-sensor">
+    <h2 id="h-sensor"><span class="step">1</span>Sensor</h2>
+    <p id="sensor-status" class="status" role="status" aria-live="polite">Not connected.</p>
+    <div class="row">
+      <button id="connect" class="primary" type="button">Connect sensor</button>
+      <button id="show-patch" type="button">Show the patch to place the sensor</button>
+    </div>
+    <div class="meter" id="meter" hidden>
+      <div class="meter-track" role="img" aria-labelledby="meter-read"><div class="meter-fill" id="meter-fill"></div><div class="meter-band" title="Aim for white between 60% and 85%"></div></div>
+      <p class="meter-read" id="meter-read">Level: –</p>
+    </div>
+    <p class="hint">With the white patch showing, turn the gain trimmer until the level sits between the two marks (60 to 85% of full scale). Press the sensor flat against the screen, and cover it with black tape or foam so room light can't reach it.</p>
+  </section>
+
+  <section aria-labelledby="h-display">
+    <h2 id="h-display"><span class="step">2</span>Display</h2>
+    <dl class="facts" id="display-facts"><dt>Refresh</dt><dd>measuring…</dd></dl>
+    <p>Before testing:</p>
+    <ul class="check">
+      <li>Set a fixed refresh rate. Turn off variable refresh (G-Sync, FreeSync, Adaptive-Sync, ProMotion).</li>
+      <li>Turn off auto-brightness, dimming, power saving, HDR, True Tone and Night Shift, and any motion smoothing or blur reduction.</li>
+      <li>After changing the refresh rate, restart the browser before testing.</li>
+      <li>Close other apps that animate, and plug a laptop into power.</li>
+    </ul>
+    <div class="row">
+      <label for="corner">Patch corner</label>
+      <select id="corner"><option value="bl">Bottom left</option><option value="br">Bottom right</option><option value="tl">Top left</option><option value="tr">Top right</option></select>
+      <label for="size">Size (px)</label>
+      <input id="size" type="number" min="60" max="300" step="10" value="120">
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label for="intended">Display set to (Hz)</label>
+      <input id="intended" type="number" min="24" max="1000" step="0.01" placeholder="optional" inputmode="decimal">
+      <span class="hint">If you enter it, the test fails when the browser draws at any other rate.</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-run">
+    <h2 id="h-run"><span class="step">3</span>Run</h2>
+    <div class="row">
+      <button id="run-standard" class="primary" type="button">Run the standard test</button>
+      <span class="hint" id="standard-length">about 90 seconds</span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label for="depth">Flicker depth of the twelve targets</label>
+      <select id="depth"><option value="1" selected>100% (full contrast)</option><option value="0.5">50%</option><option value="0.3">30%</option></select>
+      <span class="hint">Test the depth people will actually see as well; the report's safety protocol starts at reduced depth.</span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="run-endurance" type="button">Run the endurance test</button>
+      <label for="minutes">Minutes</label>
+      <select id="minutes"><option value="1">1</option><option value="5">5</option><option value="10" selected>10 (the gate)</option><option value="30">30</option></select>
+    </div>
+    <h3>Without a sensor here</h3>
+    <div class="row">
+      <button id="run-demo" type="button">Demo with a simulated display</button>
+      <label for="demo-display" class="sr-only">Simulated display</label>
+      <select id="demo-display"></select>
+    </div>
+    <p class="hint">The demo plays the real test here, then simulates the light a display like that would emit at this screen's refresh rate, using this browser's real frame timing.</p>
+    <div class="row" style="margin-top:10px">
+      <button id="run-stimulus" type="button">Stimulus only, then save the frame log</button>
+      <button id="record-only" type="button">Record only, for a test on another device</button>
+    </div>
+    <p class="hint">To test a phone, tablet or overlay: plug the sensor into a computer, choose "Record only" there, then run "Stimulus only" on the device under test and load its frame log back here.</p>
+    <p class="warnbox"><strong>Flicker warning.</strong> The patch flickers at up to half the refresh rate. Don't run this near anyone with photosensitive epilepsy or migraine. During the test the sensor covers the patch; look away from the screen. Press Esc to stop.</p>
+  </section>
+
+  <section id="results" aria-labelledby="h-results" hidden>
+    <h2 id="h-results"><span class="step">4</span>Results</h2>
+    <div id="gate" class="gate" role="status"></div>
+    <div class="scroll"><table id="verdicts"><caption class="sr-only">Checks</caption><thead><tr><th scope="col">Result</th><th scope="col">Check</th><th scope="col">Measured</th><th scope="col">Detail</th></tr></thead><tbody></tbody></table></div>
+    <div id="charts"></div>
+    <ul class="notes" id="notes"></ul>
+    <div class="row" style="margin-top:16px">
+      <button id="save" type="button">Save the capture</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-files">
+    <h2 id="h-files">Files</h2>
+    <div class="row">
+      <label for="load">Open a saved capture or frame log</label>
+      <input id="load" type="file" accept=".json,application/json">
+    </div>
+    <p class="hint" id="file-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>Photodiode timing rig, part of Headband SSVEP Access. Firmware, wiring and method: rig/README.md.</footer>
+</main>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="progress" aria-hidden="true"></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

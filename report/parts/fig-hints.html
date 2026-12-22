@@ -1,0 +1,91 @@
+<figure id="fig-hints">
+  <div class="frame">
+    <svg viewBox="0 0 920 390" role="img" aria-labelledby="hi-t hi-d">
+      <title id="hi-t">Flicker hints on a real application</title>
+      <desc id="hi-d">Left panel, stage one: a mail application window is divided into eight regions, each with a small badge showing a letter from A to H and a flicker frequency between 9.25 and 12.75 hertz. Neighboring regions get frequencies far apart. Region A, the left half of the toolbar, is selected. Right panel, stage two: the three toolbar buttons from region A, Reply, Reply all and Forward, now large, each with its own small badge beside it, plus a Back target.</desc>
+      <defs>
+        <marker id="hi-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead-accent"/></marker>
+      </defs>
+      <style>
+        #fig-hints .win { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
+        #fig-hints .chrome { fill: var(--rule); }
+        #fig-hints .ui { fill: var(--surface); stroke: var(--rule); stroke-width: 1.2; }
+        #fig-hints .row { fill: var(--rule); }
+        #fig-hints .region { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4; }
+        #fig-hints .region.sel { fill: var(--band); stroke: var(--accent); stroke-width: 2.2; stroke-dasharray: none; }
+        #fig-hints .badge { fill: var(--ink); }
+        #fig-hints .badge-t { fill: var(--bg); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+        #fig-hints .btn { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+      </style>
+      <text x="20" y="28" font-weight="700" font-size="15">Stage 1: choose a region</text>
+      <text x="480" y="28" font-weight="700" font-size="15">Stage 2: choose a control</text>
+
+      <!-- window -->
+      <rect class="win" x="20" y="44" width="410" height="290" rx="8"/>
+      <rect class="chrome" x="20" y="44" width="410" height="24" rx="8"/>
+      <circle cx="36" cy="56" r="4" class="ui"/><circle cx="50" cy="56" r="4" class="ui"/><circle cx="64" cy="56" r="4" class="ui"/>
+      <g>
+        <rect class="ui" x="34" y="84" width="54" height="22" rx="4"/><text x="61" y="99" font-size="10" text-anchor="middle">Reply</text>
+        <rect class="ui" x="94" y="84" width="58" height="22" rx="4"/><text x="123" y="99" font-size="10" text-anchor="middle">Reply all</text>
+        <rect class="ui" x="158" y="84" width="54" height="22" rx="4"/><text x="185" y="99" font-size="10" text-anchor="middle">Forward</text>
+        <rect class="ui" x="246" y="84" width="54" height="22" rx="4"/><text x="273" y="99" font-size="10" text-anchor="middle">Archive</text>
+        <rect class="ui" x="306" y="84" width="54" height="22" rx="4"/><text x="333" y="99" font-size="10" text-anchor="middle">Delete</text>
+        <rect class="ui" x="366" y="84" width="54" height="22" rx="4"/><text x="393" y="99" font-size="10" text-anchor="middle">Flag</text>
+      </g>
+      <g>
+        <text x="36" y="150" font-size="10.5">Inbox</text><text x="36" y="172" font-size="10.5">Sent</text><text x="36" y="194" font-size="10.5">Drafts</text>
+        <text x="36" y="252" font-size="10.5">Family</text><text x="36" y="274" font-size="10.5">Clinic</text><text x="36" y="296" font-size="10.5">Receipts</text>
+      </g>
+      <g>
+        <rect class="row" x="140" y="134" width="128" height="8" rx="3"/><rect class="row" x="140" y="148" width="90" height="6" rx="3"/>
+        <rect class="row" x="140" y="168" width="128" height="8" rx="3"/><rect class="row" x="140" y="182" width="100" height="6" rx="3"/>
+        <rect class="row" x="140" y="202" width="120" height="8" rx="3"/>
+        <rect class="row" x="140" y="238" width="128" height="8" rx="3"/><rect class="row" x="140" y="252" width="84" height="6" rx="3"/>
+        <rect class="row" x="140" y="272" width="122" height="8" rx="3"/><rect class="row" x="140" y="286" width="96" height="6" rx="3"/>
+        <rect class="row" x="140" y="306" width="110" height="8" rx="3"/>
+        <rect class="row" x="292" y="138" width="124" height="10" rx="3"/><rect class="row" x="292" y="160" width="118" height="6" rx="3"/><rect class="row" x="292" y="174" width="124" height="6" rx="3"/><rect class="row" x="292" y="188" width="100" height="6" rx="3"/>
+        <rect class="row" x="292" y="244" width="120" height="6" rx="3"/><rect class="row" x="292" y="258" width="124" height="6" rx="3"/><rect class="row" x="292" y="272" width="90" height="6" rx="3"/>
+      </g>
+      <!-- regions with badges: letter + frequency -->
+      <g>
+        <rect class="region sel" x="27" y="76" width="192" height="38" rx="5"/>
+        <rect class="region" x="236" y="76" width="190" height="38" rx="5"/>
+        <rect class="region" x="25" y="122" width="102" height="100" rx="5"/>
+        <rect class="region" x="25" y="228" width="102" height="100" rx="5"/>
+        <rect class="region" x="133" y="122" width="146" height="100" rx="5"/>
+        <rect class="region" x="133" y="228" width="146" height="100" rx="5"/>
+        <rect class="region" x="285" y="122" width="140" height="100" rx="5"/>
+        <rect class="region" x="285" y="228" width="140" height="100" rx="5"/>
+      </g>
+      <g>
+        <rect class="badge" x="164" y="60" width="58" height="18" rx="9"/><text class="badge-t" x="193" y="73" text-anchor="middle">A 9.25</text>
+        <rect class="badge" x="370" y="60" width="58" height="18" rx="9"/><text class="badge-t" x="399" y="73" text-anchor="middle">B 12.25</text>
+        <rect class="badge" x="68" y="205" width="58" height="18" rx="9"/><text class="badge-t" x="97" y="218" text-anchor="middle">C 11.75</text>
+        <rect class="badge" x="68" y="311" width="58" height="18" rx="9"/><text class="badge-t" x="97" y="324" text-anchor="middle">D 10.25</text>
+        <rect class="badge" x="220" y="205" width="58" height="18" rx="9"/><text class="badge-t" x="249" y="218" text-anchor="middle">E 10.75</text>
+        <rect class="badge" x="220" y="311" width="58" height="18" rx="9"/><text class="badge-t" x="249" y="324" text-anchor="middle">F 12.75</text>
+        <rect class="badge" x="366" y="205" width="58" height="18" rx="9"/><text class="badge-t" x="395" y="218" text-anchor="middle">G 9.75</text>
+        <rect class="badge" x="366" y="311" width="58" height="18" rx="9"/><text class="badge-t" x="395" y="324" text-anchor="middle">H 11.25</text>
+      </g>
+      <path class="line-accent" d="M222 95 C 330 30, 430 40, 488 120" marker-end="url(#hi-ah)"/>
+
+      <!-- stage 2 -->
+      <rect class="win" x="480" y="44" width="420" height="290" rx="8"/>
+      <g>
+        <rect class="btn" x="500" y="128" width="110" height="52" rx="8"/><text x="555" y="159" text-anchor="middle" font-size="14" font-weight="600">Reply</text>
+        <rect class="badge" x="500" y="102" width="44" height="20" rx="10"/><text class="badge-t" x="522" y="116" text-anchor="middle">9.25</text>
+        <rect class="btn" x="635" y="128" width="120" height="52" rx="8"/><text x="695" y="159" text-anchor="middle" font-size="14" font-weight="600">Reply all</text>
+        <rect class="badge" x="635" y="102" width="44" height="20" rx="10"/><text class="badge-t" x="657" y="116" text-anchor="middle">12.75</text>
+        <rect class="btn" x="780" y="128" width="110" height="52" rx="8"/><text x="835" y="159" text-anchor="middle" font-size="14" font-weight="600">Forward</text>
+        <rect class="badge" x="780" y="102" width="44" height="20" rx="10"/><text class="badge-t" x="802" y="116" text-anchor="middle">10.25</text>
+        <rect class="btn" x="500" y="262" width="110" height="44" rx="8" stroke-dasharray="5 4"/><text x="555" y="289" text-anchor="middle" font-size="13" font-weight="600">Back</text>
+        <rect class="badge" x="500" y="236" width="44" height="20" rx="10"/><text class="badge-t" x="522" y="250" text-anchor="middle">11.25</text>
+      </g>
+      <text x="635" y="246" font-size="12" class="muted">Only the badges flicker.</text>
+      <text x="635" y="264" font-size="12" class="muted">The controls stay still and readable.</text>
+      <text x="635" y="282" font-size="12" class="muted">Letters let a caregiver follow along.</text>
+      <text x="20" y="364" font-size="12" class="muted">Frequencies in Hz. Neighboring badges get distant frequencies, which limits leakage between adjacent flickers.</text>
+    </svg>
+  </div>
+  <figcaption>Flicker hints borrow the link-hint idea from keyboard browsing and the group scan from switch access. Any application that exposes an accessibility tree becomes reachable in two looks. Stage 2 enlarges the chosen controls, so small native buttons are never the targets.</figcaption>
+</figure>

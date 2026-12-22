@@ -1,0 +1,8 @@
+{"seconds":1,"channels":["POz","PO3","PO4","PO5","PO6","Oz","O1","O2"],"dry":{"mean":0.39330065359477134,"ge90":5,"n":102},"wet":{"mean":0.6522058823529412,"ge90":21,"n":102}}
+{"seconds":1,"channels":["O1","Oz","O2","POz"],"dry":{"mean":0.19419934640522868,"ge90":0,"n":102},"wet":{"mean":0.3946895424836601,"ge90":5,"n":102}}
+{"export":"1.5s","historySamples":0,"channels":["POz","PO3","PO4","PO5","PO6","Oz","O1","O2"],"dry":{"mean":0.4521241830065361,"ge90":11,"n":102},"wet":{"mean":0.748774509803922,"ge90":41,"n":102}}
+{"export":"1.5s","historySamples":0,"channels":["O1","Oz","O2","POz"],"dry":{"mean":0.22785947712418297,"ge90":1,"n":102},"wet":{"mean":0.4961601307189542,"ge90":14,"n":102}}
+{"export":"1.0s-h0.5","historySamples":125,"channels":["POz","PO3","PO4","PO5","PO6","Oz","O1","O2"],"dry":{"mean":0.4188725490196078,"ge90":7,"n":102},"wet":{"mean":0.672875816993464,"ge90":23,"n":102}}
+{"export":"1.0s-h0.5","historySamples":125,"channels":["O1","Oz","O2","POz"],"dry":{"mean":0.25163398692810446,"ge90":0,"n":102},"wet":{"mean":0.4366013071895423,"ge90":4,"n":102}}
+{"export":"1.0s-h0.5","historySamples":125,"filtering":"causal stream","channels":["POz","PO3","PO4","PO5","PO6","Oz","O1","O2"],"dry":{"mean":0.461029411764706,"ge90":8,"n":102},"wet":{"mean":0.6991013071895426,"ge90":28,"n":102}}
+{"export":"1.0s-h0.5","historySamples":125,"filtering":"causal stream","channels":["O1","Oz","O2","POz"],"dry":{"mean":0.31094771241830066,"ge90":1,"n":102},"wet":{"mean":0.4727941176470587,"ge90":7,"n":102}}

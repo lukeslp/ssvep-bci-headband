@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSVEP BCI Headband · Experimental planning</title>
+<meta name="description" content="A design concept and development plan for an EEG headband that lets people type, speak and use a computer by looking at flickering targets (SSVEP), built first for AAC.">
+<style>
+/* A plain Markdown document: one column, system fonts, GitHub-like headings and tables. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --soft: #f6f8fa;
+  --ink: #1f2328;
+  --muted: #59636e;
+  --rule: #d1d9e0;
+  --accent: #0969da;
+  --accent-ink: #ffffff;
+  --accent-soft: #ddf4ff;
+  --warn: #9a6700;
+  --warn-soft: #fff8c5;
+  --band: rgba(9, 105, 218, 0.12);
+  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --font-body: var(--font-display);
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117; --surface: #0d1117; --soft: #151b23; --ink: #e6edf3; --muted: #9198a1; --rule: #3d444d;
+    --accent: #4493f8; --accent-ink: #0d1117; --accent-soft: #172a45; --warn: #d29922; --warn-soft: #2b2111;
+    --band: rgba(68, 147, 248, 0.16); color-scheme: dark;
+  }
+}
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding: 2rem max(16px, env(safe-area-inset-right, 0px)) 4rem max(16px, env(safe-area-inset-left, 0px));
+}
+main { max-width: 52rem; margin: 0 auto; }
+h1, h2, h3, h4 { line-height: 1.25; font-weight: 600; margin: 1.5em 0 0.6em; }
+h1 { font-size: 2em; margin-top: 0; padding-bottom: 0.3em; border-bottom: 1px solid var(--rule); }
+h2 { font-size: 1.5em; padding-bottom: 0.3em; border-bottom: 1px solid var(--rule); }
+h3 { font-size: 1.25em; }
+h4 { font-size: 1em; }
+p, ul, ol, blockquote, details, figure, .table-wrap { margin: 0 0 1em; }
+ul, ol { padding-left: 2em; }
+li + li { margin-top: 0.25em; }
+li > p { margin: 0.5em 0; }
+a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+strong { font-weight: 600; }
+code { font-family: var(--font-mono); font-size: 85%; background: var(--soft); padding: 0.2em 0.4em; border-radius: 6px; }
+blockquote { padding: 0 1em; color: var(--muted); border-left: 0.25em solid var(--rule); }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
+details { border: 1px solid var(--rule); border-radius: 6px; padding: 0.5em 1em; }
+details[open] summary { margin-bottom: 0.75em; }
+summary { cursor: pointer; font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.95em; font-variant-numeric: tabular-nums; }
+th, td { border: 1px solid var(--rule); padding: 6px 12px; text-align: left; vertical-align: top; }
+th { font-weight: 600; background: var(--soft); }
+tbody tr:nth-child(2n) td { background: var(--soft); }
+td.n, th.n { text-align: right; white-space: nowrap; }
+table.dense td { padding: 5px 10px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.mono { font-family: var(--font-mono); font-size: 0.86em; }
+/* figures */
+figure { margin-left: 0; margin-right: 0; }
+figure .frame { border: 1px solid var(--rule); border-radius: 6px; padding: 0.75rem; overflow-x: auto; background: var(--surface); }
+figure svg { display: block; width: 100%; height: auto; min-width: 34rem; }
+figure svg.fit { min-width: 0; }
+figcaption { font-size: 0.875em; color: var(--muted); margin-top: 0.5em; }
+svg text { font-family: var(--font-display); fill: var(--ink); }
+svg .muted { fill: var(--muted); }
+svg .mono { font-family: var(--font-mono); }
+svg .box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+svg .box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+svg .line { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg .line-accent { stroke: var(--accent); stroke-width: 2; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .arrowhead { fill: var(--muted); }
+svg .arrowhead-accent { fill: var(--accent); }
+/* speller mockup */
+.speller { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem; max-width: 46rem; }
+.speller .msg { font-size: 1.1rem; border: 1px solid var(--rule); border-radius: 6px; padding: 0.5rem 0.75rem; background: var(--soft); }
+.speller .msg .caret { display: inline-block; width: 2px; height: 1.1em; background: var(--ink); vertical-align: -0.15em; margin-left: 1px; }
+.speller .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
+.key { border: 2px solid var(--rule); border-radius: 6px; min-height: 4.5rem; padding: 0.5rem; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.key .k { font-weight: 600; overflow-wrap: anywhere; }
+.key .f { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+.key.cmd { border-style: dashed; }
+.key.chosen { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.key.chosen .f::after { content: " selected"; color: var(--accent); font-weight: 600; }
+.speller .legend { font-size: 0.82rem; color: var(--muted); margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+@media (max-width: 520px) { .speller .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* calculator */
+.calc { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem; margin: 0 0 1em; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.calc fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.8rem; min-width: 0; }
+.calc legend { font-weight: 600; margin-bottom: 0.4rem; }
+.calc label { font-size: 0.9rem; display: grid; gap: 0.25rem; }
+.calc label span.v { font-family: var(--font-mono); color: var(--accent); }
+.calc input[type="range"] { width: 100%; accent-color: var(--accent); }
+.calc .out { display: grid; gap: 0.5rem; align-content: start; }
+.calc .stat { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.35rem; }
+.calc .stat b { font-family: var(--font-mono); font-size: 1.15rem; }
+.calc .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.calc button { font: inherit; font-size: 0.85rem; padding: 0.3rem 0.65rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--soft); color: var(--ink); cursor: pointer; min-height: 2.25rem; }
+.calc button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.calc .note { font-size: 0.85rem; color: var(--muted); }
+footer, main > p:last-child { color: var(--muted); font-size: 0.9em; }
+</style>
+
+</head><body><main>
+<h1 id="ssvep-bci-headband">SSVEP BCI Headband</h1>
+<p><strong>Experimental planning · December 2026</strong></p>
+<p>This report describes a proposed EEG headband for typing, speech output and computer control. The benchmark uses public recordings from 307 participants. The hardware, communication workflow and pilot criteria below are design proposals. The interactive figures on this page use static targets.</p>
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#who-its-for">Who it's for</a></li>
+<li><a href="#how-ssvep-works">How SSVEP works</a></li>
+<li><a href="#the-product">The product</a></li>
+<li><a href="#interaction-design">Interaction design</a></li>
+<li><a href="#safety">Safety</a></li>
+<li><a href="#how-well-it-should-work">How well it should work</a></li>
+<li><a href="#what-the-public-recordings-show">What the public recordings show</a></li>
+<li><a href="#hardware">Hardware</a></li>
+<li><a href="#software">Software</a></li>
+<li><a href="#development-plan">Development plan</a></li>
+<li><a href="#open-risks">Open risks</a></li>
+<li><a href="#related-work-and-market">Related work and market</a></li>
+<li><a href="#regulation-and-reimbursement">Regulation and reimbursement</a></li>
+<li><a href="#methods-and-limitations">Methods and limitations</a></li>
+<li><a href="#references">References</a></li>
+</ol>
+<h2 id="summary">Summary</h2>
+<p>Steady-state visual evoked potentials (SSVEP) are a strong, fast EEG signal for picking one item out of several. Each target on a screen flickers at its own rate, and the visual cortex follows the rate of the one the person is looking at. Lab spellers with gel caps have passed 300 bits per minute. Getting it to work at home is harder. A caregiver has to be able to put the band on in a few minutes, and its dry contacts have to read through hair. The interface also can't act every time someone's eyes land on a target. Those two problems, signal through hair and telling a choice from a glance, are harder than the decoding.</p>
+<p>In use, the person sees twelve keys on a screen, each flickering at its own rate: letter groups, predicted words, Space, Undo and Speak. They look at the one they want, the flicker stops, and the choice is shown before it runs. Nothing flickers while they're reading or talking.</p>
+<p>It's meant for people who can still aim their eyes but whose camera eye tracking fails, which happens with drooping eyelids, impaired eye movement, involuntary head movement or bright rooms. In one comparison of 32 people, 7 couldn't spell reliably with an eye tracker and 8 couldn't with SSVEP, but only one failed with both. The proposed design prioritizes augmentative and alternative communication (AAC), with two to five minutes of calibration and a mode that needs none for the first session, followed by desktop control.</p>
+<p>The hardware is a soft band with eight dry contacts over the back of the head, and the software is one application that runs entirely on the person's computer. Besides the speller, targets can appear as small flickering badges beside the controls of other applications, or on an LED switch bar for phones and tablets. Flicker can trigger seizures in photosensitive people, so the software caps how much of the screen flickers and for how long, and a switch-scanning mode with no flicker is always available.</p>
+<p>In public recordings of 102 first-time users of an eight-channel headband, dry contacts reached 73% accuracy on 12 targets with 1 s windows after about five minutes of calibration, roughly 60 bits per minute once gaze shifts are counted. With gel, the same people reached 92%, about 90 bits per minute. With a grouped speller and prediction, that comes to roughly 9 corrected characters a minute on dry contacts and 16 with gel, by the calculator further down. People with ALS have said 15 to 19 letters a minute would satisfy most of them.</p>
+<h3 id="main-design-decisions">Main design decisions</h3>
+<ul>
+<li>The band carries eight contacts, centered on a point at the back of the head called POz. After five minutes of calibration, four dry contacts in the usual row (O1, Oz, O2 and POz) got 20 of 102 people to 90% accuracy at 1.5 s, and eight got 47. Semi-dry contacts are tested alongside dry ones from the first pilot.</li>
+<li>The first session needs no calibration. After that, two to five minutes of calibration trains a decoder for the person (TDCA), which added 10 to 25 points on dry contacts. Ensemble TRCA, the usual choice after calibration, did worse than no calibration with that little data.</li>
+<li>A deliberate confirmation step should separate a command from a passing glance. The proposed interface includes a preview, Undo and an idle state. The evaluation counts unintended actions per hour.</li>
+<li>Proposed stimulus limits include short bursts, reduced modulation depth and a restricted display area. These settings require independent photosensitivity review and photodiode verification.</li>
+<li>Signal and display timing get proven before any interface work. The plan has six phases, each with a pass condition. Pilot parts cost about $1,600 to $2,400, and parts for the custom band about $200 to $220 per unit.</li>
+</ul>
+<h2 id="who-its-for">Who it's for</h2>
+<p>SSVEP depends on gaze. The response is strongest when a target falls on the center of vision, so this is for people who can still open their eyes and roughly fixate, and who need another way to communicate or use a computer. That includes many people with ALS, brainstem stroke or incomplete locked-in syndrome.</p>
+<h3 id="where-eye-tracking-fails">Where eye tracking fails</h3>
+<p>Camera eye tracking is the established alternative, and where it works it's faster. Stawicki et al. 2017 compared 30-target spellers in 32 people tested without their glasses. The 18 who could use every system averaged 19 characters a minute (90 bits) with a low-cost eye tracker and 9 (36 bits) with an eight-electrode gel SSVEP speller.</p>
+<p>The same study shows that the two fail for different people. Seven of the 32 couldn't spell reliably with the eye tracker (they didn't finish, or stayed under 70%) and eight couldn't with SSVEP, but only one failed with both. A hybrid, with gaze picking a block of four letters and SSVEP picking the letter, failed for three.</p>
+<p>So SSVEP is most useful where eye tracking breaks down: drooping eyelids or impaired eye movement, involuntary head movement, bright rooms, or a calibration that never holds. In Peters et al. 2020, two people with late-stage ALS, ptosis and impaired eye movement reached up to 89% and 100% with SSVEP. One of them typed no correct characters with commercial eye-gaze software, and both preferred SSVEP. In Combaz et al. 2013, all seven people with incomplete locked-in syndrome reached at least 70% with SSVEP, against three with a P300 speller. These samples are small. They're enough to justify a study, not to make a clinical claim.</p>
+<h3 id="what-people-ask-for">What people ask for</h3>
+<p>Huggins et al. 2011 asked 61 people with ALS what a BCI would have to do, and later work added people with spinal cord injury and long-term home use. Their answers inform the proposed targets.</p>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Need</th>
+<th>What people reported</th>
+<th>Target</th>
+</tr></thead>
+<tbody>
+<tr><td>Accuracy</td><td>At least 90% would satisfy 84% of respondents with ALS (Huggins 2011)</td><td>90% or better at 1.5 s or less on 12 targets, for two thirds of users, after no more than five minutes of calibration</td></tr>
+<tr><td>Speed</td><td>15 to 19 letters a minute would satisfy 72% (Huggins 2011)</td><td>At least 15 corrected characters a minute with prediction</td></tr>
+<tr><td>False activations</td><td>No more than one false exit from standby every two to four hours (Huggins 2011)</td><td>No more than one false committed action in 6 hours of mixed use, then one in 12</td></tr>
+<tr><td>Setup</td><td>A median acceptable setup of 21 to 30 minutes for people with ALS (Huggins 2011); 10 to 20 minutes, with dry electrodes preferred, for people with spinal cord injury (Huggins 2015); about 30 minutes of caregiver setup and cleanup per session in the largest home BCI study (Wolpaw et al. 2018)</td><td>Under 10 minutes, by a caregiver who didn't design the band</td></tr>
+<tr><td>Priorities</td><td>Emergency communication first (Huggins 2015); appearance last (Huggins 2011)</td><td>Communication before computer control, with urgent phrases one selection away</td></tr>
+<tr><td>Lasting use</td><td>In Wolpaw et al. 2018, a home study of a P300 system, 7 of the 8 people still enrolled at the end chose to keep it</td><td>Voluntary daily use as the clinical study's main outcome</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="who-it-isnt-for">Who it isn't for</h3>
+<ul>
+<li>People whose eye tracking works. Gaze beats EEG spellers when it's reliable (Pasqualotto et al. 2015; Stawicki et al. 2017), so for them the band is at most a way to confirm a choice.</li>
+<li>People who can't open their eyes or fixate. SSVEP without gaze is weak: in one study only one of four people with locked-in syndrome communicated online using covert attention alone (Lesenfants et al. 2014).</li>
+<li>People with significant visual impairment. In the largest home BCI study, 9 of 42 people couldn't use the system, mostly because of impaired vision (Wolpaw et al. 2018).</li>
+<li>People with photosensitive epilepsy, unless a clinician decides otherwise. The no-flicker mode is for them.</li>
+</ul>
+<h2 id="how-ssvep-works">How SSVEP works</h2>
+<p>A person looking at a flickering light can produce EEG oscillations at its frequency and whole-number multiples. Different frequencies tag several choices on the same screen. Electrodes over the back of the head measure the response, and the decoder estimates which target best matches the observed signal.</p>
+<figure id="fig-spectrum">
+  <div class="frame">
+    <svg viewBox="0 0 620 260" role="img" aria-labelledby="spec-t spec-d">
+      <title id="spec-t">What the decoder looks for</title>
+      <desc id="spec-d">An illustrated EEG amplitude spectrum while a person looks at a 12 hertz target. Background activity falls off with frequency, with a broad alpha bump near 10 hertz. Narrow peaks stand at 12, 24 and 36 hertz: the target frequency and its harmonics.</desc>
+      <line x1="60" y1="210" x2="590" y2="210" class="line"/>
+      <line x1="60" y1="210" x2="60" y2="25" class="line"/>
+      <line x1="60" y1="210" x2="60" y2="215" class="line"/><text x="60" y="230" text-anchor="middle" font-size="12" class="muted mono">0</text><line x1="177.77777777777777" y1="210" x2="177.77777777777777" y2="215" class="line"/><text x="177.77777777777777" y="230" text-anchor="middle" font-size="12" class="muted mono">10</text><line x1="295.55555555555554" y1="210" x2="295.55555555555554" y2="215" class="line"/><text x="295.55555555555554" y="230" text-anchor="middle" font-size="12" class="muted mono">20</text><line x1="413.3333333333333" y1="210" x2="413.3333333333333" y2="215" class="line"/><text x="413.3333333333333" y="230" text-anchor="middle" font-size="12" class="muted mono">30</text><line x1="531.1111111111111" y1="210" x2="531.1111111111111" y2="215" class="line"/><text x="531.1111111111111" y="230" text-anchor="middle" font-size="12" class="muted mono">40</text>
+      <text x="325" y="252" text-anchor="middle" font-size="12.5" class="muted">frequency (Hz)</text>
+      <text x="20" y="120" transform="rotate(-90 20 120)" text-anchor="middle" font-size="12.5" class="muted">amplitude</text>
+      <path d="M65.9 124.4 L66.5 125.9 L67.1 127.5 L67.7 128.9 L68.2 130.3 L68.8 131.6 L69.4 132.9 L70.0 134.1 L70.6 135.3 L71.2 136.5 L71.8 137.6 L72.4 138.6 L73.0 139.7 L73.5 140.7 L74.1 141.6 L74.7 142.6 L75.3 143.5 L75.9 144.4 L76.5 145.2 L77.1 146.0 L77.7 146.8 L78.3 147.6 L78.8 148.4 L79.4 149.1 L80.0 149.8 L80.6 150.5 L81.2 151.2 L81.8 151.8 L82.4 152.5 L83.0 153.1 L83.6 153.7 L84.1 154.3 L84.7 154.9 L85.3 155.5 L85.9 156.0 L86.5 156.6 L87.1 157.1 L87.7 157.6 L88.3 158.1 L88.9 158.6 L89.4 159.1 L90.0 159.6 L90.6 160.0 L91.2 160.5 L91.8 160.9 L92.4 161.4 L93.0 161.8 L93.6 162.2 L94.2 162.6 L94.7 163.0 L95.3 163.4 L95.9 163.8 L96.5 164.2 L97.1 164.5 L97.7 164.9 L98.3 165.2 L98.9 165.6 L99.5 165.9 L100.0 166.3 L100.6 166.6 L101.2 166.9 L101.8 167.2 L102.4 167.6 L103.0 167.9 L103.6 168.2 L104.2 168.5 L104.8 168.8 L105.3 169.0 L105.9 169.3 L106.5 169.6 L107.1 169.9 L107.7 170.1 L108.3 170.4 L108.9 170.7 L109.5 170.9 L110.1 171.2 L110.6 171.4 L111.2 171.7 L111.8 171.9 L112.4 172.1 L113.0 172.4 L113.6 172.6 L114.2 172.8 L114.8 173.0 L115.4 173.2 L115.9 173.4 L116.5 173.6 L117.1 173.8 L117.7 174.0 L118.3 174.2 L118.9 174.4 L119.5 174.6 L120.1 174.7 L120.7 174.9 L121.2 175.1 L121.8 175.2 L122.4 175.4 L123.0 175.5 L123.6 175.7 L124.2 175.8 L124.8 175.9 L125.4 176.1 L126.0 176.2 L126.5 176.3 L127.1 176.4 L127.7 176.5 L128.3 176.6 L128.9 176.7 L129.5 176.7 L130.1 176.8 L130.7 176.8 L131.3 176.9 L131.8 176.9 L132.4 177.0 L133.0 177.0 L133.6 177.0 L134.2 177.0 L134.8 177.0 L135.4 176.9 L136.0 176.9 L136.6 176.8 L137.1 176.8 L137.7 176.7 L138.3 176.6 L138.9 176.5 L139.5 176.4 L140.1 176.3 L140.7 176.1 L141.3 176.0 L141.9 175.8 L142.4 175.6 L143.0 175.4 L143.6 175.2 L144.2 175.0 L144.8 174.8 L145.4 174.5 L146.0 174.2 L146.6 173.9 L147.2 173.6 L147.7 173.3 L148.3 173.0 L148.9 172.6 L149.5 172.3 L150.1 171.9 L150.7 171.5 L151.3 171.1 L151.9 170.7 L152.5 170.3 L153.0 169.9 L153.6 169.4 L154.2 169.0 L154.8 168.5 L155.4 168.0 L156.0 167.6 L156.6 167.1 L157.2 166.6 L157.8 166.1 L158.3 165.6 L158.9 165.1 L159.5 164.6 L160.1 164.1 L160.7 163.6 L161.3 163.1 L161.9 162.6 L162.5 162.1 L163.1 161.6 L163.6 161.2 L164.2 160.7 L164.8 160.3 L165.4 159.8 L166.0 159.4 L166.6 159.0 L167.2 158.6 L167.8 158.2 L168.4 157.9 L168.9 157.5 L169.5 157.2 L170.1 156.9 L170.7 156.6 L171.3 156.4 L171.9 156.2 L172.5 156.0 L173.1 155.8 L173.7 155.6 L174.2 155.5 L174.8 155.4 L175.4 155.4 L176.0 155.4 L176.6 155.4 L177.2 155.4 L177.8 155.4 L178.4 155.5 L179.0 155.7 L179.5 155.8 L180.1 156.0 L180.7 156.2 L181.3 156.4 L181.9 156.7 L182.5 157.0 L183.1 157.3 L183.7 157.7 L184.3 158.0 L184.8 158.4 L185.4 158.9 L186.0 159.3 L186.6 159.8 L187.2 160.3 L187.8 160.8 L188.4 161.3 L189.0 161.9 L189.6 162.4 L190.1 163.0 L190.7 163.6 L191.3 164.2 L191.9 164.8 L192.5 165.4 L193.1 166.0 L193.7 166.6 L194.3 167.0 L194.9 167.1 L195.4 166.7 L196.0 165.2 L196.6 162.0 L197.2 156.4 L197.8 147.7 L198.4 135.9 L199.0 121.6 L199.6 106.5 L200.2 92.9 L200.7 83.6 L201.3 80.6 L201.9 84.8 L202.5 95.4 L203.1 110.2 L203.7 126.6 L204.3 142.1 L204.9 155.1 L205.5 165.0 L206.0 171.8 L206.6 176.1 L207.2 178.8 L207.8 180.4 L208.4 181.4 L209.0 182.1 L209.6 182.7 L210.2 183.2 L210.8 183.6 L211.3 184.0 L211.9 184.4 L212.5 184.8 L213.1 185.2 L213.7 185.6 L214.3 185.9 L214.9 186.2 L215.5 186.6 L216.1 186.9 L216.6 187.2 L217.2 187.4 L217.8 187.7 L218.4 188.0 L219.0 188.2 L219.6 188.5 L220.2 188.7 L220.8 188.9 L221.4 189.1 L221.9 189.3 L222.5 189.5 L223.1 189.7 L223.7 189.9 L224.3 190.0 L224.9 190.2 L225.5 190.3 L226.1 190.5 L226.7 190.6 L227.2 190.7 L227.8 190.9 L228.4 191.0 L229.0 191.1 L229.6 191.2 L230.2 191.3 L230.8 191.4 L231.4 191.5 L232.0 191.6 L232.5 191.7 L233.1 191.7 L233.7 191.8 L234.3 191.9 L234.9 192.0 L235.5 192.0 L236.1 192.1 L236.7 192.2 L237.3 192.2 L237.8 192.3 L238.4 192.4 L239.0 192.4 L239.6 192.5 L240.2 192.5 L240.8 192.6 L241.4 192.6 L242.0 192.7 L242.6 192.7 L243.1 192.8 L243.7 192.8 L244.3 192.9 L244.9 192.9 L245.5 192.9 L246.1 193.0 L246.7 193.0 L247.3 193.1 L247.9 193.1 L248.4 193.1 L249.0 193.2 L249.6 193.2 L250.2 193.3 L250.8 193.3 L251.4 193.3 L252.0 193.4 L252.6 193.4 L253.2 193.4 L253.7 193.5 L254.3 193.5 L254.9 193.5 L255.5 193.6 L256.1 193.6 L256.7 193.7 L257.3 193.7 L257.9 193.7 L258.5 193.8 L259.0 193.8 L259.6 193.8 L260.2 193.9 L260.8 193.9 L261.4 193.9 L262.0 194.0 L262.6 194.0 L263.2 194.0 L263.8 194.0 L264.3 194.1 L264.9 194.1 L265.5 194.1 L266.1 194.2 L266.7 194.2 L267.3 194.2 L267.9 194.3 L268.5 194.3 L269.1 194.3 L269.6 194.4 L270.2 194.4 L270.8 194.4 L271.4 194.5 L272.0 194.5 L272.6 194.5 L273.2 194.5 L273.8 194.6 L274.4 194.6 L274.9 194.6 L275.5 194.7 L276.1 194.7 L276.7 194.7 L277.3 194.7 L277.9 194.8 L278.5 194.8 L279.1 194.8 L279.7 194.9 L280.2 194.9 L280.8 194.9 L281.4 194.9 L282.0 195.0 L282.6 195.0 L283.2 195.0 L283.8 195.1 L284.4 195.1 L285.0 195.1 L285.5 195.1 L286.1 195.2 L286.7 195.2 L287.3 195.2 L287.9 195.2 L288.5 195.3 L289.1 195.3 L289.7 195.3 L290.3 195.3 L290.8 195.4 L291.4 195.4 L292.0 195.4 L292.6 195.5 L293.2 195.5 L293.8 195.5 L294.4 195.5 L295.0 195.6 L295.6 195.6 L296.1 195.6 L296.7 195.6 L297.3 195.7 L297.9 195.7 L298.5 195.7 L299.1 195.7 L299.7 195.8 L300.3 195.8 L300.9 195.8 L301.4 195.8 L302.0 195.8 L302.6 195.9 L303.2 195.9 L303.8 195.9 L304.4 195.9 L305.0 196.0 L305.6 196.0 L306.2 196.0 L306.7 196.0 L307.3 196.1 L307.9 196.1 L308.5 196.1 L309.1 196.1 L309.7 196.2 L310.3 196.2 L310.9 196.2 L311.5 196.2 L312.0 196.2 L312.6 196.3 L313.2 196.3 L313.8 196.3 L314.4 196.3 L315.0 196.4 L315.6 196.4 L316.2 196.4 L316.8 196.4 L317.3 196.4 L317.9 196.5 L318.5 196.5 L319.1 196.5 L319.7 196.5 L320.3 196.6 L320.9 196.6 L321.5 196.6 L322.1 196.6 L322.6 196.6 L323.2 196.7 L323.8 196.7 L324.4 196.7 L325.0 196.7 L325.6 196.7 L326.2 196.8 L326.8 196.8 L327.4 196.8 L327.9 196.8 L328.5 196.8 L329.1 196.9 L329.7 196.9 L330.3 196.9 L330.9 196.9 L331.5 196.9 L332.1 197.0 L332.7 197.0 L333.2 197.0 L333.8 197.0 L334.4 197.0 L335.0 197.0 L335.6 196.9 L336.2 196.7 L336.8 196.2 L337.4 195.2 L338.0 193.3 L338.5 190.4 L339.1 186.0 L339.7 180.1 L340.3 173.0 L340.9 165.5 L341.5 158.7 L342.1 154.0 L342.7 152.3 L343.3 154.0 L343.8 158.8 L344.4 165.6 L345.0 173.1 L345.6 180.2 L346.2 186.2 L346.8 190.6 L347.4 193.6 L348.0 195.5 L348.6 196.5 L349.1 197.1 L349.7 197.4 L350.3 197.5 L350.9 197.5 L351.5 197.6 L352.1 197.6 L352.7 197.6 L353.3 197.6 L353.9 197.7 L354.4 197.7 L355.0 197.7 L355.6 197.7 L356.2 197.7 L356.8 197.7 L357.4 197.8 L358.0 197.8 L358.6 197.8 L359.2 197.8 L359.7 197.8 L360.3 197.8 L360.9 197.9 L361.5 197.9 L362.1 197.9 L362.7 197.9 L363.3 197.9 L363.9 197.9 L364.5 198.0 L365.0 198.0 L365.6 198.0 L366.2 198.0 L366.8 198.0 L367.4 198.0 L368.0 198.1 L368.6 198.1 L369.2 198.1 L369.8 198.1 L370.3 198.1 L370.9 198.1 L371.5 198.2 L372.1 198.2 L372.7 198.2 L373.3 198.2 L373.9 198.2 L374.5 198.2 L375.1 198.2 L375.6 198.3 L376.2 198.3 L376.8 198.3 L377.4 198.3 L378.0 198.3 L378.6 198.3 L379.2 198.4 L379.8 198.4 L380.4 198.4 L380.9 198.4 L381.5 198.4 L382.1 198.4 L382.7 198.4 L383.3 198.5 L383.9 198.5 L384.5 198.5 L385.1 198.5 L385.7 198.5 L386.2 198.5 L386.8 198.6 L387.4 198.6 L388.0 198.6 L388.6 198.6 L389.2 198.6 L389.8 198.6 L390.4 198.6 L391.0 198.7 L391.5 198.7 L392.1 198.7 L392.7 198.7 L393.3 198.7 L393.9 198.7 L394.5 198.7 L395.1 198.8 L395.7 198.8 L396.3 198.8 L396.8 198.8 L397.4 198.8 L398.0 198.8 L398.6 198.8 L399.2 198.8 L399.8 198.9 L400.4 198.9 L401.0 198.9 L401.6 198.9 L402.1 198.9 L402.7 198.9 L403.3 198.9 L403.9 199.0 L404.5 199.0 L405.1 199.0 L405.7 199.0 L406.3 199.0 L406.9 199.0 L407.4 199.0 L408.0 199.1 L408.6 199.1 L409.2 199.1 L409.8 199.1 L410.4 199.1 L411.0 199.1 L411.6 199.1 L412.2 199.1 L412.7 199.2 L413.3 199.2 L413.9 199.2 L414.5 199.2 L415.1 199.2 L415.7 199.2 L416.3 199.2 L416.9 199.2 L417.5 199.3 L418.0 199.3 L418.6 199.3 L419.2 199.3 L419.8 199.3 L420.4 199.3 L421.0 199.3 L421.6 199.3 L422.2 199.4 L422.8 199.4 L423.3 199.4 L423.9 199.4 L424.5 199.4 L425.1 199.4 L425.7 199.4 L426.3 199.4 L426.9 199.5 L427.5 199.5 L428.1 199.5 L428.6 199.5 L429.2 199.5 L429.8 199.5 L430.4 199.5 L431.0 199.5 L431.6 199.6 L432.2 199.6 L432.8 199.6 L433.4 199.6 L433.9 199.6 L434.5 199.6 L435.1 199.6 L435.7 199.6 L436.3 199.6 L436.9 199.7 L437.5 199.7 L438.1 199.7 L438.7 199.7 L439.2 199.7 L439.8 199.7 L440.4 199.7 L441.0 199.7 L441.6 199.8 L442.2 199.8 L442.8 199.8 L443.4 199.8 L444.0 199.8 L444.5 199.8 L445.1 199.8 L445.7 199.8 L446.3 199.8 L446.9 199.9 L447.5 199.9 L448.1 199.9 L448.7 199.9 L449.3 199.9 L449.8 199.9 L450.4 199.9 L451.0 199.9 L451.6 199.9 L452.2 199.9 L452.8 200.0 L453.4 200.0 L454.0 200.0 L454.6 200.0 L455.1 200.0 L455.7 200.0 L456.3 200.0 L456.9 200.0 L457.5 200.0 L458.1 200.1 L458.7 200.1 L459.3 200.1 L459.9 200.1 L460.4 200.1 L461.0 200.1 L461.6 200.1 L462.2 200.1 L462.8 200.1 L463.4 200.2 L464.0 200.2 L464.6 200.2 L465.2 200.2 L465.7 200.2 L466.3 200.2 L466.9 200.2 L467.5 200.2 L468.1 200.2 L468.7 200.2 L469.3 200.3 L469.9 200.3 L470.5 200.3 L471.0 200.3 L471.6 200.3 L472.2 200.3 L472.8 200.3 L473.4 200.3 L474.0 200.3 L474.6 200.3 L475.2 200.3 L475.8 200.4 L476.3 200.3 L476.9 200.3 L477.5 200.2 L478.1 200.0 L478.7 199.5 L479.3 198.7 L479.9 197.4 L480.5 195.5 L481.1 192.9 L481.6 189.8 L482.2 186.5 L482.8 183.5 L483.4 181.4 L484.0 180.7 L484.6 181.5 L485.2 183.5 L485.8 186.5 L486.4 189.9 L486.9 193.0 L487.5 195.6 L488.1 197.6 L488.7 198.9 L489.3 199.7 L489.9 200.2 L490.5 200.4 L491.1 200.5 L491.7 200.6 L492.2 200.6 L492.8 200.6 L493.4 200.6 L494.0 200.7 L494.6 200.7 L495.2 200.7 L495.8 200.7 L496.4 200.7 L497.0 200.7 L497.5 200.7 L498.1 200.7 L498.7 200.7 L499.3 200.7 L499.9 200.7 L500.5 200.8 L501.1 200.8 L501.7 200.8 L502.3 200.8 L502.8 200.8 L503.4 200.8 L504.0 200.8 L504.6 200.8 L505.2 200.8 L505.8 200.8 L506.4 200.8 L507.0 200.9 L507.6 200.9 L508.1 200.9 L508.7 200.9 L509.3 200.9 L509.9 200.9 L510.5 200.9 L511.1 200.9 L511.7 200.9 L512.3 200.9 L512.9 200.9 L513.4 200.9 L514.0 201.0 L514.6 201.0 L515.2 201.0 L515.8 201.0 L516.4 201.0 L517.0 201.0 L517.6 201.0 L518.2 201.0 L518.7 201.0 L519.3 201.0 L519.9 201.0 L520.5 201.0 L521.1 201.1 L521.7 201.1 L522.3 201.1 L522.9 201.1 L523.5 201.1 L524.0 201.1 L524.6 201.1 L525.2 201.1 L525.8 201.1 L526.4 201.1 L527.0 201.1 L527.6 201.1 L528.2 201.2 L528.8 201.2 L529.3 201.2 L529.9 201.2 L530.5 201.2 L531.1 201.2 L531.7 201.2 L532.3 201.2 L532.9 201.2 L533.5 201.2 L534.1 201.2 L534.6 201.2 L535.2 201.2 L535.8 201.3 L536.4 201.3 L537.0 201.3 L537.6 201.3 L538.2 201.3 L538.8 201.3 L539.4 201.3 L539.9 201.3 L540.5 201.3 L541.1 201.3 L541.7 201.3 L542.3 201.3 L542.9 201.3 L543.5 201.4 L544.1 201.4 L544.7 201.4 L545.2 201.4 L545.8 201.4 L546.4 201.4 L547.0 201.4 L547.6 201.4 L548.2 201.4 L548.8 201.4 L549.4 201.4 L550.0 201.4 L550.5 201.4 L551.1 201.5 L551.7 201.5 L552.3 201.5 L552.9 201.5 L553.5 201.5 L554.1 201.5 L554.7 201.5 L555.3 201.5 L555.8 201.5 L556.4 201.5 L557.0 201.5 L557.6 201.5 L558.2 201.5 L558.8 201.5 L559.4 201.6 L560.0 201.6 L560.6 201.6 L561.1 201.6 L561.7 201.6 L562.3 201.6 L562.9 201.6 L563.5 201.6 L564.1 201.6 L564.7 201.6 L565.3 201.6 L565.9 201.6 L566.4 201.6 L567.0 201.6 L567.6 201.7 L568.2 201.7 L568.8 201.7 L569.4 201.7 L570.0 201.7 L570.6 201.7 L571.2 201.7 L571.7 201.7 L572.3 201.7 L572.9 201.7 L573.5 201.7 L574.1 201.7 L574.7 201.7 L575.3 201.7 L575.9 201.8 L576.5 201.8 L577.0 201.8 L577.6 201.8 L578.2 201.8 L578.8 201.8 L579.4 201.8 L580.0 201.8 L580.6 201.8 L581.2 201.8 L581.8 201.8 L582.3 201.8 L582.9 201.8 L583.5 201.8 L584.1 201.8 L584.7 201.9 L585.3 201.9 L585.9 201.9 L586.5 201.9 L587.1 201.9 L587.6 201.9 L588.2 201.9 L588.8 201.9 L589.4 201.9 L590.0 201.9" class="line-accent"/>
+      <line x1="201.3" y1="76.6" x2="201.3" y2="58.6" class="line"/><text x="201.3" y="52.6" text-anchor="middle" font-size="12.5" font-weight="600">12 Hz</text><text x="201.3" y="38.6" text-anchor="middle" font-size="11.5" class="muted">target</text><line x1="342.7" y1="148.3" x2="342.7" y2="130.3" class="line"/><text x="342.7" y="124.3" text-anchor="middle" font-size="12.5" font-weight="600">24 Hz</text><text x="342.7" y="110.3" text-anchor="middle" font-size="11.5" class="muted">2nd harmonic</text><line x1="484.0" y1="176.7" x2="484.0" y2="158.7" class="line"/><text x="484.0" y="152.7" text-anchor="middle" font-size="12.5" font-weight="600">36 Hz</text><text x="484.0" y="138.7" text-anchor="middle" font-size="11.5" class="muted">3rd</text>
+      <text x="157.5" y="147.2" text-anchor="end" font-size="11.5" class="muted">alpha rhythm</text>
+      <text x="590" y="34" text-anchor="end" font-size="11.5" class="muted">Illustration, not recorded data</text>
+    </svg>
+  </div>
+  <figcaption>Looking at a 12 Hz target puts narrow peaks at 12, 24 and 36 Hz on top of ordinary background activity. Filter-bank decoders score each candidate frequency on all of its harmonics at once, which is why harmonics matter as much as the fundamental.</figcaption>
+</figure>
+
+<p>It depends on gaze. The response is strongest when the target lands on the fovea, and attending to a target without moving the eyes (covert attention) gives a much weaker signal. That suits people who can still aim their eyes, including many whose camera eye tracking is unreliable.</p>
+<p>It doesn't depend on intent. Looking at a flickering target produces the response whether or not the person means to pick it, so a design that treats "looked at" as "chose" will make selections nobody wanted. That's the main interaction problem, and most of the interface below exists to handle it.</p>
+<p>The stimulus matters as much as the electrodes. Frequency accuracy, contrast, size and the spacing between targets all change the signal, so the display has to be measured rather than trusted.</p>
+<h3 id="coding-the-targets">Coding the targets</h3>
+<p>Frequency coding gives each target its own rate, usually 8 to 15 Hz. Joint frequency-phase modulation (JFPM) adds a phase offset so neighboring frequencies separate faster; the 40-target speller in Chen et al. 2015 used 8.0 to 15.8 Hz in 0.2 Hz steps, with phase steps of 0.35π. A fixed-refresh screen can show any frequency below half its refresh rate by sampling a sinusoid frame by frame, so a 60 Hz monitor can show 8.2 Hz. Code-modulated VEP (c-VEP) drives each target with a pseudo-random sequence instead of a sine. It was faster in some head-to-head studies, but it needs calibration.</p>
+<h2 id="the-product">The product</h2>
+<p>There are three parts: a headband, one application on the person's computer, and the targets they look at.</p>
+<p>The headband is a soft band with eight dry contacts over the back of the head, centered on POz, with reference and bias on the forehead. For people whose skin or hair defeats dry contacts, a semi-dry insert of saline felt goes in instead. The band runs on its battery while it's worn, sends samples over Bluetooth Low Energy, and keeps clear of where a wheelchair headrest sits.</p>
+<p>The application reads the headband, draws the targets, decodes the EEG and turns a decision into speech, text or an operating-system action. EEG, messages and the prediction model never leave the computer. That protects privacy, and it means the system keeps working without a network.</p>
+<p>Targets can appear in three places:</p>
+<ul>
+<li><strong>A communication screen.</strong> A full-screen application with a twelve-target speller, phrases and settings. The system controls it end to end, so it has the best timing and is the easiest to make safe. It comes first.</li>
+<li><strong>Flicker hints.</strong> A transparent, always-on-top layer puts small flickering badges beside real controls in other applications, found through the operating system's accessibility tree. It reaches the most on a desktop computer, and its timing is the hardest, because the compositor sits between the application and the screen.</li>
+<li><strong>An LED switch bar.</strong> Two to four LEDs driven at exact frequencies by a microcontroller. The decoder reports the one the person is looking at as a switch press, so the bar works with phones, tablets and anything else that takes switches, including Apple devices through the BCI HID profile. LED timing is exact and the flickering area is tiny.</li>
+</ul>
+<h3 id="setting-it-up">Setting it up</h3>
+<p>A caregiver puts on the band while a live display shows the quality of each contact. The goal is under ten minutes. The first session uses a training-free decoder, so the person can start right away, at lower accuracy. Calibration takes two to five minutes: the person looks at each of the twelve targets three times (about two minutes) or nine times (about five), and the system trains a decoder for them. Afterward the setup screen shows each contact's quality and how often the decoder is confident enough to commit for this person.</p>
+<p>Day to day, nothing flickers while the person reads or talks. A small wake target, or a switch they can still work with a cheek, finger or brow movement, arms the system. Switch scanning with no flicker is always available, for bad days, for photosensitivity concerns, and for anyone the system doesn't suit. Looking away for a few seconds, or pressing a caregiver button, stops all flicker immediately.</p>
+<figure id="fig-chain">
+  <div class="frame">
+    <svg viewBox="0 0 900 360" role="img" aria-labelledby="chain-t chain-d">
+      <title id="chain-t">Signal chain</title>
+      <desc id="chain-d">Targets on a screen flicker at different rates. The visual cortex follows the rate of the target the person looks at. Dry electrodes in a headband over the back of the head pick this up, an amplifier digitizes it and sends it by radio to the computer, a decoder names the target, an interaction layer decides whether to act, and the result becomes speech, text or an operating-system action. The interaction layer then updates the targets. A photodiode checks the light the screen actually emits, and a local word-prediction model feeds the interaction layer.</desc>
+      <defs>
+        <marker id="chain-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+        <marker id="chain-aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead-accent"/></marker>
+      </defs>
+      <!-- row 1 -->
+      <g>
+        <rect class="box" x="20" y="30" width="190" height="96" rx="10"/>
+        <text x="36" y="58" font-weight="700" font-size="15">Screen or LED bar</text>
+        <text x="36" y="80" font-size="12.5" class="muted">targets flicker at</text>
+        <text x="36" y="97" font-size="12.5" class="muted">9.25 to 14.75 Hz</text>
+        <g transform="translate(150 92)">
+          <rect x="0" y="0" width="14" height="14" rx="2" fill="none" stroke="currentColor" class="line"/>
+          <rect x="20" y="0" width="14" height="14" rx="2" class="box-accent"/>
+        </g>
+      </g>
+      <g>
+        <rect class="box" x="245" y="30" width="190" height="96" rx="10"/>
+        <text x="261" y="58" font-weight="700" font-size="15">Eye and visual cortex</text>
+        <text x="261" y="80" font-size="12.5" class="muted">V1 follows the rate of</text>
+        <text x="261" y="97" font-size="12.5" class="muted">the target being looked at</text>
+      </g>
+      <g>
+        <rect class="box-accent" x="470" y="30" width="190" height="96" rx="10"/>
+        <text x="486" y="58" font-weight="700" font-size="15">Dry headband</text>
+        <text x="486" y="80" font-size="12.5" class="muted">8 contacts around POz</text>
+        <text x="486" y="97" font-size="12.5" class="muted">plus reference and bias</text>
+      </g>
+      <g>
+        <rect class="box" x="695" y="30" width="185" height="96" rx="10"/>
+        <text x="711" y="58" font-weight="700" font-size="15">Amplifier, radio</text>
+        <text x="711" y="80" font-size="12.5" class="muted">24-bit ADC at 250 to 500 Hz</text>
+        <text x="711" y="97" font-size="12.5" class="muted">BLE, sample counters</text>
+      </g>
+      <path class="line" d="M210 78 H243" marker-end="url(#chain-ah)"/>
+      <path class="line" d="M435 78 H468" marker-end="url(#chain-ah)"/>
+      <path class="line" d="M660 78 H693" marker-end="url(#chain-ah)"/>
+      <path class="line" d="M787 126 V208" marker-end="url(#chain-ah)"/>
+      <!-- row 2, flows right to left -->
+      <g>
+        <rect class="box" x="695" y="210" width="185" height="96" rx="10"/>
+        <text x="711" y="238" font-weight="700" font-size="15">Decoder</text>
+        <text x="711" y="260" font-size="12.5" class="muted">FBCCA on day one,</text>
+        <text x="711" y="277" font-size="12.5" class="muted">TDCA after setup</text>
+      </g>
+      <g>
+        <rect class="box-accent" x="470" y="210" width="190" height="96" rx="10"/>
+        <text x="486" y="238" font-weight="700" font-size="15">Interaction layer</text>
+        <text x="486" y="260" font-size="12.5" class="muted">arm, choose, confirm,</text>
+        <text x="486" y="277" font-size="12.5" class="muted">undo, rest</text>
+      </g>
+      <g>
+        <rect class="box" x="245" y="210" width="190" height="96" rx="10"/>
+        <text x="261" y="238" font-weight="700" font-size="15">Output</text>
+        <text x="261" y="260" font-size="12.5" class="muted">speech, text, or an action</text>
+        <text x="261" y="277" font-size="12.5" class="muted">through accessibility APIs</text>
+      </g>
+      <path class="line" d="M695 258 H662" marker-end="url(#chain-ah)"/>
+      <path class="line" d="M470 258 H437" marker-end="url(#chain-ah)"/>
+      <!-- feedback: interaction updates targets -->
+      <path class="line-accent" d="M520 210 V170 H115 V128" marker-end="url(#chain-aha)"/>
+      <text x="250" y="163" font-size="12.5" fill="currentColor" style="fill: var(--accent)">new targets after each step</text>
+      <!-- photodiode -->
+      <g>
+        <rect class="box" x="20" y="210" width="190" height="62" rx="10" stroke-dasharray="5 4"/>
+        <text x="36" y="235" font-weight="700" font-size="13.5">Photodiode</text>
+        <text x="36" y="256" font-size="12" class="muted">measures emitted light</text>
+      </g>
+      <path class="line dash" d="M60 126 V208" marker-end="url(#chain-ah)"/>
+      <!-- language model -->
+      <g>
+        <rect class="box" x="470" y="322" width="190" height="30" rx="15" stroke-dasharray="5 4"/>
+        <text x="565" y="342" font-size="12.5" text-anchor="middle" class="muted">local word prediction</text>
+      </g>
+      <path class="line dash" d="M565 322 V308" marker-end="url(#chain-ah)"/>
+    </svg>
+  </div>
+  <figcaption>The loop from light to action. Shaded boxes mark where the design departs most from a lab system: a dry headband instead of a gel cap, and an interaction layer that does not act on a glance.</figcaption>
+</figure>
+
+<h2 id="interaction-design">Interaction design</h2>
+<p>Reading the signal isn't the hardest problem. Looking produces the signal whether or not the person means it, so every decoder output is treated as a proposal, never a command.</p>
+<figure id="fig-states">
+  <div class="frame">
+    <svg viewBox="0 0 920 330" role="img" aria-labelledby="st-t st-d">
+      <title id="st-t">Arm, choose, confirm</title>
+      <desc id="st-d">Five states. Resting: nothing flickers. Armed: one small wake target flickers, or the person uses a residual switch. Choosing: the targets flicker and the decoder may decline to decide. Preview: flicker stops and the choice is shown. Done: the action runs and Undo stays on screen. Choosing falls back to Armed after four seconds without a confident decision. Preview returns to Choosing if the person looks at Cancel. Armed falls back to Resting after twenty seconds without a wake.</desc>
+      <defs>
+        <marker id="st-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+        <marker id="st-aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead-accent"/></marker>
+      </defs>
+      <g font-size="12.5">
+        <rect class="box" x="20" y="80" width="150" height="96" rx="12"/>
+        <text x="36" y="108" font-weight="700" font-size="15">Resting</text>
+        <text x="36" y="130" class="muted">nothing flickers;</text>
+        <text x="36" y="147" class="muted">screen is for reading</text>
+
+        <rect class="box" x="205" y="80" width="150" height="96" rx="12"/>
+        <text x="221" y="108" font-weight="700" font-size="15">Armed</text>
+        <text x="221" y="130" class="muted">one small wake target</text>
+        <text x="221" y="147" class="muted">or a residual switch</text>
+
+        <rect class="box-accent" x="390" y="80" width="150" height="96" rx="12"/>
+        <text x="406" y="108" font-weight="700" font-size="15">Choosing</text>
+        <text x="406" y="130" class="muted">targets flicker; the</text>
+        <text x="406" y="147" class="muted">decoder may abstain</text>
+
+        <rect class="box" x="575" y="80" width="150" height="96" rx="12"/>
+        <text x="591" y="108" font-weight="700" font-size="15">Preview</text>
+        <text x="591" y="130" class="muted">flicker stops; choice</text>
+        <text x="591" y="147" class="muted">shown, Cancel offered</text>
+
+        <rect class="box" x="760" y="80" width="140" height="96" rx="12"/>
+        <text x="776" y="108" font-weight="700" font-size="15">Done</text>
+        <text x="776" y="130" class="muted">action runs;</text>
+        <text x="776" y="147" class="muted">Undo stays visible</text>
+      </g>
+      <g font-size="11.5">
+        <path class="line" d="M170 112 H203" marker-end="url(#st-ah)"/>
+        <text x="187" y="60" text-anchor="middle" class="muted">wake held</text>
+        <text x="187" y="73" text-anchor="middle" class="muted">2 s, or switch</text>
+        <path class="line-accent" d="M355 112 H388" marker-end="url(#st-aha)"/>
+        <text x="372" y="66" text-anchor="middle" class="muted">confirmed</text>
+        <path class="line-accent" d="M540 112 H573" marker-end="url(#st-aha)"/>
+        <text x="557" y="60" text-anchor="middle" class="muted">confident</text>
+        <text x="557" y="73" text-anchor="middle" class="muted">decision</text>
+        <path class="line-accent" d="M725 112 H758" marker-end="url(#st-aha)"/>
+        <text x="742" y="60" text-anchor="middle" class="muted">no Cancel, or</text>
+        <text x="742" y="73" text-anchor="middle" class="muted">Confirm if risky</text>
+        <!-- back edges -->
+        <path class="line dash" d="M445 176 C445 230 300 230 300 178" marker-end="url(#st-ah)"/>
+        <text x="372" y="238" text-anchor="middle" class="muted">no decision in 4 s</text>
+        <path class="line dash" d="M630 176 C630 230 495 230 495 178" marker-end="url(#st-ah)"/>
+        <text x="562" y="238" text-anchor="middle" class="muted">looked at Cancel</text>
+        <path class="line dash" d="M830 176 C830 290 470 290 470 178" marker-end="url(#st-ah)"/>
+        <text x="650" y="282" text-anchor="middle" class="muted">next step (spelling continues)</text>
+        <path class="line dash" d="M250 176 C250 230 95 230 95 178" marker-end="url(#st-ah)"/>
+        <text x="172" y="238" text-anchor="middle" class="muted">20 s without wake</text>
+      </g>
+      <text x="20" y="316" font-size="12" class="muted">A caregiver stop and a look-away of a few seconds return to Resting from any state.</text>
+    </svg>
+  </div>
+  <figcaption>Solid arrows move toward an action; dashed arrows back out of one. The timings are starting points, to be tuned in long sessions of mixed use.</figcaption>
+</figure>
+
+<p>A small wake target or a residual switch arms the system. Targets flicker only while the person is choosing, and the decoder is allowed to say it isn't sure. When it settles on a choice, the flicker stops and the choice is shown before it runs. An ordinary choice goes through after a short preview unless the person looks at Cancel. Consequential ones, like sending, deleting, buying something or speaking to a stranger, need an explicit Confirm. Undo stays on screen after every action.</p>
+<p>The public recordings put numbers on "not sure." With eight dry channels and TDCA, the analysis set a margin threshold for 95% correct on half the people, and it held at 95% on the other half. For the median person the decoder committed to 56% of selections and waited for more data on the rest. The spread is wide. About one person in five (19 of 102) committed to fewer than a quarter of selections, and with four dry channels almost nothing cleared a 99% bar. That's why each person's commit rate sits on the setup screen, next to contact quality.</p>
+<p>The number that matters is false committed actions per hour, counted in sessions that mix real use with reading, conversation and video. People with ALS asked for no more than one false exit from standby every two to four hours (Huggins et al. 2011). Showing that with 95% confidence takes 6 to 12 event-free hours of mixed use, because zero events in T hours bounds the rate at about 3/T, and showing one in ten hours takes 30. For comparison, a self-paced SSVEP study reported about 0.6 false alarms per minute at rest, which is 36 an hour. Only the interaction layer can close a gap of roughly a hundredfold. A confidence gate on its own can't: in synthetic tests, a gate tuned to reject 99% of epochs where no target was being looked at let through only 39.6% of real selections.</p>
+<h3 id="the-speller-comes-first">The speller comes first</h3>
+<p>The first application is a dedicated communication screen, not general computer control. Twelve targets is a good first size. It's enough to spell efficiently in two steps and few enough to keep accuracy up with dry contacts.</p>
+<figure id="fig-speller">
+    <div class="speller" role="img" aria-label="A twelve-target speller. A message bar reads: I'd like some wat. The top row offers four predicted words, water, watching, what and wait, with water selected. The middle row holds four letter groups: A to F, G to L, M to R, S to X. The bottom row holds Y Z and punctuation, Space, Undo and Speak. Each key shows its flicker frequency.">
+      <div class="msg">I'd like some wat<span class="caret"></span></div>
+      <div class="grid">
+        <div class="key word chosen"><span class="k">water</span><span class="f">10.25 Hz</span></div>
+        <div class="key word"><span class="k">watching</span><span class="f">13.75 Hz</span></div>
+        <div class="key word"><span class="k">what</span><span class="f">11.25 Hz</span></div>
+        <div class="key word"><span class="k">wait</span><span class="f">13.25 Hz</span></div>
+        <div class="key"><span class="k">A B C D E F</span><span class="f">11.75 Hz</span></div>
+        <div class="key"><span class="k">G H I J K L</span><span class="f">9.25 Hz</span></div>
+        <div class="key"><span class="k">M N O P Q R</span><span class="f">14.75 Hz</span></div>
+        <div class="key"><span class="k">S T U V W X</span><span class="f">9.75 Hz</span></div>
+        <div class="key"><span class="k">Y Z . , ?</span><span class="f">14.25 Hz</span></div>
+        <div class="key cmd"><span class="k">Space</span><span class="f">12.75 Hz</span></div>
+        <div class="key cmd"><span class="k">Undo</span><span class="f">10.75 Hz</span></div>
+        <div class="key cmd"><span class="k">Speak</span><span class="f">12.25 Hz</span></div>
+      </div>
+      <div class="legend"><span>Solid border: words and letters</span><span>Dashed border: commands</span><span>Inset outline and "selected": the current choice</span></div>
+    </div>
+    <figcaption>A twelve-target layout. This is a static mockup; nothing here flickers. The frequencies are the twelve from the largest public dry-electrode dataset (Zhu et al. 2021, 9.25 to 14.75 Hz in 0.5 Hz steps), so its recordings can seed models trained across people, and neighboring keys differ by at least 1.5 Hz. Choosing a letter group puts its six letters on the same twelve positions, with the other six slots holding fresh predictions.</figcaption>
+  </figure>
+
+<p>Prediction starts with a local n-gram model trained on the person's own past messages. A small local language model gets added only if it measurably speeds things up. Predictions are always offered as choices, never taken as actions, and they never override weak EEG evidence. There's always a way to spell unusual words and names. This is where speech-language pathology does better than a generic speller: vocabulary organization, core words, message banking, and phrase-level output for the moments when spelling is too slow.</p>
+<p>ChatBCI-Assist's semantic mode, where a model expands a few chosen words into a sentence the person approves, gave the biggest speed gain in its paper. It also shifts authorship toward the model. Here the expansion is always shown before it's used, editing it takes one step, and the person can turn it off.</p>
+<p>Stimulus bursts are short and the message bar never flickers, so the person can read what they've written between selections without setting anything off.</p>
+<h3 id="flicker-hints-for-the-whole-computer">Flicker hints for the whole computer</h3>
+<figure id="fig-hints">
+  <div class="frame">
+    <svg viewBox="0 0 920 390" role="img" aria-labelledby="hi-t hi-d">
+      <title id="hi-t">Flicker hints on a real application</title>
+      <desc id="hi-d">Left panel, stage one: a mail application window is divided into eight regions, each with a small badge showing a letter from A to H and a flicker frequency between 9.25 and 12.75 hertz. Neighboring regions get frequencies far apart. Region A, the left half of the toolbar, is selected. Right panel, stage two: the three toolbar buttons from region A, Reply, Reply all and Forward, now large, each with its own small badge beside it, plus a Back target.</desc>
+      <defs>
+        <marker id="hi-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead-accent"/></marker>
+      </defs>
+      <style>
+        #fig-hints .win { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
+        #fig-hints .chrome { fill: var(--rule); }
+        #fig-hints .ui { fill: var(--surface); stroke: var(--rule); stroke-width: 1.2; }
+        #fig-hints .row { fill: var(--rule); }
+        #fig-hints .region { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4; }
+        #fig-hints .region.sel { fill: var(--band); stroke: var(--accent); stroke-width: 2.2; stroke-dasharray: none; }
+        #fig-hints .badge { fill: var(--ink); }
+        #fig-hints .badge-t { fill: var(--bg); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+        #fig-hints .btn { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+      </style>
+      <text x="20" y="28" font-weight="700" font-size="15">Stage 1: choose a region</text>
+      <text x="480" y="28" font-weight="700" font-size="15">Stage 2: choose a control</text>
+
+      <!-- window -->
+      <rect class="win" x="20" y="44" width="410" height="290" rx="8"/>
+      <rect class="chrome" x="20" y="44" width="410" height="24" rx="8"/>
+      <circle cx="36" cy="56" r="4" class="ui"/><circle cx="50" cy="56" r="4" class="ui"/><circle cx="64" cy="56" r="4" class="ui"/>
+      <g>
+        <rect class="ui" x="34" y="84" width="54" height="22" rx="4"/><text x="61" y="99" font-size="10" text-anchor="middle">Reply</text>
+        <rect class="ui" x="94" y="84" width="58" height="22" rx="4"/><text x="123" y="99" font-size="10" text-anchor="middle">Reply all</text>
+        <rect class="ui" x="158" y="84" width="54" height="22" rx="4"/><text x="185" y="99" font-size="10" text-anchor="middle">Forward</text>
+        <rect class="ui" x="246" y="84" width="54" height="22" rx="4"/><text x="273" y="99" font-size="10" text-anchor="middle">Archive</text>
+        <rect class="ui" x="306" y="84" width="54" height="22" rx="4"/><text x="333" y="99" font-size="10" text-anchor="middle">Delete</text>
+        <rect class="ui" x="366" y="84" width="54" height="22" rx="4"/><text x="393" y="99" font-size="10" text-anchor="middle">Flag</text>
+      </g>
+      <g>
+        <text x="36" y="150" font-size="10.5">Inbox</text><text x="36" y="172" font-size="10.5">Sent</text><text x="36" y="194" font-size="10.5">Drafts</text>
+        <text x="36" y="252" font-size="10.5">Family</text><text x="36" y="274" font-size="10.5">Clinic</text><text x="36" y="296" font-size="10.5">Receipts</text>
+      </g>
+      <g>
+        <rect class="row" x="140" y="134" width="128" height="8" rx="3"/><rect class="row" x="140" y="148" width="90" height="6" rx="3"/>
+        <rect class="row" x="140" y="168" width="128" height="8" rx="3"/><rect class="row" x="140" y="182" width="100" height="6" rx="3"/>
+        <rect class="row" x="140" y="202" width="120" height="8" rx="3"/>
+        <rect class="row" x="140" y="238" width="128" height="8" rx="3"/><rect class="row" x="140" y="252" width="84" height="6" rx="3"/>
+        <rect class="row" x="140" y="272" width="122" height="8" rx="3"/><rect class="row" x="140" y="286" width="96" height="6" rx="3"/>
+        <rect class="row" x="140" y="306" width="110" height="8" rx="3"/>
+        <rect class="row" x="292" y="138" width="124" height="10" rx="3"/><rect class="row" x="292" y="160" width="118" height="6" rx="3"/><rect class="row" x="292" y="174" width="124" height="6" rx="3"/><rect class="row" x="292" y="188" width="100" height="6" rx="3"/>
+        <rect class="row" x="292" y="244" width="120" height="6" rx="3"/><rect class="row" x="292" y="258" width="124" height="6" rx="3"/><rect class="row" x="292" y="272" width="90" height="6" rx="3"/>
+      </g>
+      <!-- regions with badges: letter + frequency -->
+      <g>
+        <rect class="region sel" x="27" y="76" width="192" height="38" rx="5"/>
+        <rect class="region" x="236" y="76" width="190" height="38" rx="5"/>
+        <rect class="region" x="25" y="122" width="102" height="100" rx="5"/>
+        <rect class="region" x="25" y="228" width="102" height="100" rx="5"/>
+        <rect class="region" x="133" y="122" width="146" height="100" rx="5"/>
+        <rect class="region" x="133" y="228" width="146" height="100" rx="5"/>
+        <rect class="region" x="285" y="122" width="140" height="100" rx="5"/>
+        <rect class="region" x="285" y="228" width="140" height="100" rx="5"/>
+      </g>
+      <g>
+        <rect class="badge" x="164" y="60" width="58" height="18" rx="9"/><text class="badge-t" x="193" y="73" text-anchor="middle">A 9.25</text>
+        <rect class="badge" x="370" y="60" width="58" height="18" rx="9"/><text class="badge-t" x="399" y="73" text-anchor="middle">B 12.25</text>
+        <rect class="badge" x="68" y="205" width="58" height="18" rx="9"/><text class="badge-t" x="97" y="218" text-anchor="middle">C 11.75</text>
+        <rect class="badge" x="68" y="311" width="58" height="18" rx="9"/><text class="badge-t" x="97" y="324" text-anchor="middle">D 10.25</text>
+        <rect class="badge" x="220" y="205" width="58" height="18" rx="9"/><text class="badge-t" x="249" y="218" text-anchor="middle">E 10.75</text>
+        <rect class="badge" x="220" y="311" width="58" height="18" rx="9"/><text class="badge-t" x="249" y="324" text-anchor="middle">F 12.75</text>
+        <rect class="badge" x="366" y="205" width="58" height="18" rx="9"/><text class="badge-t" x="395" y="218" text-anchor="middle">G 9.75</text>
+        <rect class="badge" x="366" y="311" width="58" height="18" rx="9"/><text class="badge-t" x="395" y="324" text-anchor="middle">H 11.25</text>
+      </g>
+      <path class="line-accent" d="M222 95 C 330 30, 430 40, 488 120" marker-end="url(#hi-ah)"/>
+
+      <!-- stage 2 -->
+      <rect class="win" x="480" y="44" width="420" height="290" rx="8"/>
+      <g>
+        <rect class="btn" x="500" y="128" width="110" height="52" rx="8"/><text x="555" y="159" text-anchor="middle" font-size="14" font-weight="600">Reply</text>
+        <rect class="badge" x="500" y="102" width="44" height="20" rx="10"/><text class="badge-t" x="522" y="116" text-anchor="middle">9.25</text>
+        <rect class="btn" x="635" y="128" width="120" height="52" rx="8"/><text x="695" y="159" text-anchor="middle" font-size="14" font-weight="600">Reply all</text>
+        <rect class="badge" x="635" y="102" width="44" height="20" rx="10"/><text class="badge-t" x="657" y="116" text-anchor="middle">12.75</text>
+        <rect class="btn" x="780" y="128" width="110" height="52" rx="8"/><text x="835" y="159" text-anchor="middle" font-size="14" font-weight="600">Forward</text>
+        <rect class="badge" x="780" y="102" width="44" height="20" rx="10"/><text class="badge-t" x="802" y="116" text-anchor="middle">10.25</text>
+        <rect class="btn" x="500" y="262" width="110" height="44" rx="8" stroke-dasharray="5 4"/><text x="555" y="289" text-anchor="middle" font-size="13" font-weight="600">Back</text>
+        <rect class="badge" x="500" y="236" width="44" height="20" rx="10"/><text class="badge-t" x="522" y="250" text-anchor="middle">11.25</text>
+      </g>
+      <text x="635" y="246" font-size="12" class="muted">Only the badges flicker.</text>
+      <text x="635" y="264" font-size="12" class="muted">The controls stay still and readable.</text>
+      <text x="635" y="282" font-size="12" class="muted">Letters let a caregiver follow along.</text>
+      <text x="20" y="364" font-size="12" class="muted">Frequencies in Hz. Neighboring badges get distant frequencies, which limits leakage between adjacent flickers.</text>
+    </svg>
+  </div>
+  <figcaption>Flicker hints borrow the link-hint idea from keyboard browsing and the group scan from switch access. Any application that exposes an accessibility tree becomes reachable in two looks. Stage 2 enlarges the chosen controls, so small native buttons are never the targets.</figcaption>
+</figure>
+
+<p>For general computer use, the system reads the operating system's accessibility tree (UI Automation on Windows, AXUIElement on macOS, AT-SPI on Linux), collects the controls that can be acted on, and gives each a small flickering badge beside it, the way keyboard browsing tools label links with letters. When there are more controls than codes, the person picks a region first and then a control inside it, so two looks reach any of 144 controls with twelve codes.</p>
+<p>The mapping freezes while a decision is in progress. If the interface changes underneath, the decision is thrown away, and the element is checked again before its action runs. A fixed command palette built from the same tree sits alongside the badges for controls that are tiny, crowded or badly labeled, and applications with incomplete accessibility trees fall back to a coarse screen grid. Only the badges flicker, and they stay small, since stimulus area is the main lever on photosensitive risk.</p>
+<p>The closest earlier work is Accessify (AGPL-3.0, archived in 2026), which flashed labels on buttons inside web pages for SSVEP and P300. Extending the idea to native desktop applications through the accessibility tree is new here.</p>
+<h3 id="an-led-switch-bar-for-phones-and-tablets">An LED switch bar for phones and tablets</h3>
+<p>Two to four small LEDs on a bar along the bottom of a screen, each driven at an exact frequency by a microcontroller, make a switch that works with any device that accepts switches. The headband's decoder reports which LED the person is looking at as a button press. On a computer that's a standard HID keyboard or switch. On iPhone, iPad and Vision Pro it goes through Apple's BCI HID profile, which can also read Switch Control's scan state and select an item by index. The timing is exact, the flickering area is tiny, and nothing has to draw over other apps. It's slower than direct selection, but it reaches everything the operating system's switch access reaches.</p>
+<h2 id="safety">Safety</h2>
+<p>SSVEP works by flickering light at the person, and the frequencies that give the strongest signal overlap the ones most likely to provoke seizures in photosensitive people. No choice of frequency makes flicker safe for everyone, so the system limits exposure in software and always offers a mode with no flicker.</p>
+<h3 id="what-the-guidance-says">What the guidance says</h3>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Source</th>
+<th>Hazard conditions</th>
+</tr></thead>
+<tbody>
+<tr><td>Fisher et al. 2005, Epilepsy Foundation review</td><td>15 to 25 Hz is most provocative, within a range of 1 to 65 Hz; red is a factor. Light-induced seizures affect about 1 in 4,000 people aged 5 to 24.</td></tr>
+<tr><td>Harding et al. 2005, consensus</td><td>A hazard when a flash is at least 20 cd/m², at least 3 Hz and at least 0.006 sr (about a quarter of a screen at typical viewing distance); saturated-red transitions; more than five stripe pairs.</td></tr>
+<tr><td>Fisher et al. 2022, update</td><td>Flashes over 20 cd/m² at 3 to 60 Hz, especially 15 to 20 Hz, over 10 to 25% of the visual field. Covering one eye and sitting farther away reduce risk.</td></tr>
+<tr><td>ITU-R BT.1702-3 (2023), broadcast</td><td>Not permitted: more than 3 flashes per second over more than 25% of the screen, with luminance steps of 20 cd/m² or more. Saturated red is harmful at any luminance. Sequences over 5 s may be risky even when compliant.</td></tr>
+<tr><td>WCAG 2.2, success criterion 2.3.1</td><td>No more than 3 flashes per second unless the flashing area stays under 0.006 sr in any 10° field (about 341 by 256 px at 1024 by 768).</td></tr>
+</tbody>
+</table>
+</div>
+<p>Two things follow for this design. A classic 40-key flicker keyboard with 140 px tiles on a 1080p screen flickers about 38% of the screen at 8 to 15.8 Hz, which is over the broadcast area rule. The guidance was written for broadcast and web content and doesn't say whether many targets at different frequencies count as concurrent flashes, so the design conservatively counts them together. And screening by history can't be the only control. In the 1997 Pokémon incident, about three quarters of the children who had a seizure had never had one before. No published SSVEP BCI study reviewed for this report describes a seizure during use, but the samples are small and usually screened.</p>
+<h3 id="comfort-and-fatigue">Comfort and fatigue</h3>
+<p>Lowering the contrast is the cheapest trade. In the one online test, six people with gel EEG used a low-frequency keypad at reduced modulation depth (the paper gives both 50% and 60% of full) and scored 94.6% against 91.7% at full depth, a difference that wasn't significant, while rating it more comfortable (Ladouce et al. 2022). In the same study's offline test, low-frequency accuracy fell only below half depth. Six people isn't much, so the pilot repeats it, and the timing rig grades flicker at the depth people will actually see.</p>
+<p>High frequencies are comfortable but weak. The same study rated 60 Hz flicker 8.6 out of 10 for comfort against 3.3 at 8 Hz, but its high-frequency speller reached only 55.8%. Amplitude-modulated and "imperceptible" stimuli recover some accuracy at lower speed (Chang et al. 2014; Ming et al. 2023, 52.8 bits per minute with four targets).</p>
+<p>With a short calibration, the best published dry-contact result isn't SSVEP at all. In Dehais et al. 2024, 24 people wore an eight-contact dry headset, at six of this design's eight sites, and looked at one of five targets flashing a short burst code. Plain flashing discs scored 65.6%. The same code drawn as small textured patches scored 93.6% and 96.3% with 88 s of calibration data, and comfort ratings rose from 3.7 out of 10 to 8.0 and 7.3. Twelve more people then reached 94 to 98% online at about 1.6 s per selection, with the stimuli running in a web browser. On gel, an earlier burst code kept 94.2% accuracy when dimmed to 40% depth, offline (Cabrera Castillos et al. 2023). That's one lab and five targets so far, so the pilot compares burst codes with SSVEP in the same people.</p>
+<p>Fewer simultaneous flickers help too: region-first selection and hybrid gaze designs cut both the number of flickering targets and the reported fatigue. Fatigue raises alpha and theta power and lowers the SSVEP signal-to-noise ratio, though studies vary widely, and a 0 to 10 discomfort rating after each block costs nothing.</p>
+<h3 id="safety-protocol">Safety protocol</h3>
+<ul>
+<li>No one looks at prototype flicker until that display path has passed the timing rig's checks of frequency, missed frames and delivered depth, at the depth people will see, and a qualified reviewer has signed off the stimulus budget.</li>
+<li>The stimulus budget is enforced before any frame is drawn. Total flickering area stays at or under 25% of the screen (flicker hints and the LED bar sit far below that). Modulation is sinusoidal and at reduced depth by default. Saturated red is rejected, meaning any color with R/(R+G+B) of 0.8 or more. Flicker bursts last at most 5 s and are followed by a still screen. There are no stripe patterns.</li>
+<li>The person chooses between two stimulus profiles: a low-frequency one (8 to 14 Hz, reduced depth) for accuracy, and a comfort one (30 Hz and above, on a display of 120 Hz or faster) that trades speed for less visible flicker.</li>
+<li>The proposed protocol includes photosensitivity screening, short supervised blocks, rest periods and immediate stop controls.</li>
+<li>The participant and caregiver each need an accessible stop control. Display behavior during signal loss requires a separate test.</li>
+<li>Each block gets a discomfort rating and an EEG fatigue index, and an adverse-event log is reviewed after every session.</li>
+</ul>
+<h2 id="how-well-it-should-work">How well it should work</h2>
+<p>Headline SSVEP numbers come from gel caps with nine or more channels, healthy young adults, a shielded lab and individual calibration. Each of those changes for a headband at home, and the published evidence puts a cost on each change.</p>
+<figure id="fig-evidence">
+  <div class="frame">
+    <svg viewBox="0 0 900 396" role="img" aria-labelledby="ev-t ev-d">
+      <title id="ev-t">Reported online information transfer rates</title>
+      <desc id="ev-d">Bar chart of reported online information transfer rates in bits per minute. Nakanishi 2018, ensemble TRCA, wet cap, 40 targets, calibrated, lab: 325. Chen 2015, FBCCA, wet cap, 40 targets, no calibration, lab: 151. Xing 2018, claw electrodes, dry headband, 12 targets, calibrated, 1 s: 92. Zhu 2021, wet electrodes, 8 channels, 12 targets, online, 2 s: 77. Zhu 2021, dry electrodes, same 102 people, same task: 51. Wang 2017, behind the ear, hairless site, online, 4 s: 30.</desc>
+      <defs><pattern id="ev-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect style="fill:var(--surface)" width="7" height="7"/><line style="stroke:var(--accent)" x1="0" y1="0" x2="0" y2="7" stroke-width="3"/></pattern></defs>
+      <g font-size="12.5" transform="translate(350 20)"><rect style="fill:var(--accent)" x="0" y="0" width="18" height="12"/><text x="24" y="11">wet electrodes</text><rect style="stroke:var(--accent)" x="140" y="0" width="18" height="12" fill="url(#ev-hatch)"/><text x="164" y="11">dry or hairless-site</text></g>
+      <line style="stroke:var(--rule)" x1="350" y1="60" x2="350" y2="346" stroke-width="1"/><text x="350" y="364" text-anchor="middle" font-size="12" class="muted mono">0</text>
+      <line style="stroke:var(--rule)" x1="495.7142857142857" y1="60" x2="495.7142857142857" y2="346" stroke-width="1"/><text x="495.7142857142857" y="364" text-anchor="middle" font-size="12" class="muted mono">100</text>
+      <line style="stroke:var(--rule)" x1="641.4285714285714" y1="60" x2="641.4285714285714" y2="346" stroke-width="1"/><text x="641.4285714285714" y="364" text-anchor="middle" font-size="12" class="muted mono">200</text>
+      <line style="stroke:var(--rule)" x1="787.1428571428571" y1="60" x2="787.1428571428571" y2="346" stroke-width="1"/><text x="787.1428571428571" y="364" text-anchor="middle" font-size="12" class="muted mono">300</text>
+      <text x="605" y="386" text-anchor="middle" font-size="12.5" class="muted">bits per minute, online</text>
+      <text x="0" y="84" font-size="13.5" font-weight="600">Nakanishi 2018, ensemble TRCA</text><text x="0" y="101" font-size="12" class="muted">wet cap, 40 targets, calibrated, lab</text>
+      <rect style="fill:var(--accent)" x="350" y="76" width="473.6" height="22"/><text x="831.6" y="92" font-size="13" class="mono">325</text>
+      <text x="0" y="130" font-size="13.5" font-weight="600">Chen 2015, FBCCA</text><text x="0" y="147" font-size="12" class="muted">wet cap, 40 targets, no calibration, lab</text>
+      <rect style="fill:var(--accent)" x="350" y="122" width="220.0" height="22"/><text x="578.0" y="138" font-size="13" class="mono">151</text>
+      <text x="0" y="176" font-size="13.5" font-weight="600">Xing 2018, claw electrodes</text><text x="0" y="193" font-size="12" class="muted">dry headband, 12 targets, calibrated, 1 s</text>
+      <rect style="stroke:var(--accent)" x="350" y="168" width="134.1" height="22" fill="url(#ev-hatch)" stroke-width="1.2"/><text x="492.1" y="184" font-size="13" class="mono">92</text>
+      <text x="0" y="222" font-size="13.5" font-weight="600">Zhu 2021, wet electrodes</text><text x="0" y="239" font-size="12" class="muted">8 channels, 12 targets, online, 2 s</text>
+      <rect style="fill:var(--accent)" x="350" y="214" width="112.2" height="22"/><text x="470.2" y="230" font-size="13" class="mono">77</text>
+      <text x="0" y="268" font-size="13.5" font-weight="600">Zhu 2021, dry electrodes</text><text x="0" y="285" font-size="12" class="muted">same 102 people, same task</text>
+      <rect style="stroke:var(--accent)" x="350" y="260" width="74.3" height="22" fill="url(#ev-hatch)" stroke-width="1.2"/><text x="432.3" y="276" font-size="13" class="mono">51</text>
+      <text x="0" y="314" font-size="13.5" font-weight="600">Wang 2017, behind the ear</text><text x="0" y="331" font-size="12" class="muted">hairless site, online, 4 s</text>
+      <rect style="stroke:var(--accent)" x="350" y="306" width="43.7" height="22" fill="url(#ev-hatch)" stroke-width="1.2"/><text x="401.7" y="322" font-size="13" class="mono">30</text>
+    </svg>
+  </div>
+  <figcaption>Reported online rates, rounded. The studies differ in calibration, electrode type and the time allowed for gaze shifts.</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>What changes</th>
+<th>Evidence</th>
+<th>Effect</th>
+</tr></thead>
+<tbody>
+<tr><td>Dry instead of wet contacts</td><td>Zhu et al. 2021, <em>Sensors</em>: 102 people, 8 occipital channels, 12 targets, 2 s, both electrode types</td><td>Online accuracy fell from 83% to 63%. People above 90% fell from 56 to 23 of 102, and people below 50% rose from 8 to 37. Training-free FBCCA at 2 s fell from 86% to 73%.</td></tr>
+<tr><td>Calibration with a dry headband</td><td>Xing et al. 2018, <em>Scientific Reports</em>: 8 claw-shaped dry electrodes in a headband, 11 people, 12 targets</td><td>93.2% dry against 97.4% wet with filter-bank TRCA at 1 s; 92 bits per minute. The best published dry-headband result.</td></tr>
+<tr><td>Three channels instead of nine</td><td>Oikonomou 2022, <em>Sensors</em>, Tsinghua Benchmark (wet)</td><td>At 1 s, TRCA fell from 260 to 190 bits per minute (27% less) and CCA from 102 to 72 (30% less). The loss shrinks with longer windows.</td></tr>
+<tr><td>A hairless site instead of the back of the head</td><td>Wang et al. 2017, <em>IEEE TNSRE</em>, 12 targets</td><td>Behind the ear, 52.3% against 99.1% over the occiput at 1 s, and 88.1% against 100% at 4 s. Neck and face sites were worse. The band has to reach the back of the head.</td></tr>
+<tr><td>Four dry channels instead of eight</td><td>Reanalysis of the Zhu 2021 recordings, same 102 people, 12 targets (see <a href="#what-the-public-recordings-show">the next section</a>)</td><td>TDCA at 1 s fell from 73% to 51% and FBCCA from 48% to 33%. People at 90% with TDCA at 1.5 s fell from 47 to 20 of 102. With gel in a shielded lab (Tsinghua Benchmark, 40 targets), a similar cut cost 6 to 7 points with TDCA.</td></tr>
+<tr><td>Few calibration trials</td><td>Chan et al. 2018, EMBC</td><td>CCA-style templates beat TRCA until about 14 training trials per target, so the right decoder depends on how much calibration data there is.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A realistic target for a dry headband with a short setup is 8 to 12 targets, 1 to 2 s windows and roughly 40 to 90 bits per minute. With a grouped speller and prediction, the top of that range reaches the 15 letters a minute people with ALS asked for, and the bottom doesn't. On the public recordings, eight dry channels after five minutes of calibration came to about 60 bits per minute, counting 1 s to look and 1 s to shift gaze. Gel came to about 90. Four dry channels, or eight with no calibration, came to about 30. The calculator shows how accuracy, target count and timing trade off.</p>
+<form class="calc" id="calc" aria-labelledby="calc-title" onsubmit="return false">
+  <fieldset>
+    <legend id="calc-title">Speed from accuracy, targets and time</legend>
+    <div class="presets" role="group" aria-label="Example scenarios">
+      <button type="button" data-n="12" data-p="63" data-w="2" data-g="1" data-s="1.6" aria-pressed="false">Dry, no calibration</button>
+      <button type="button" data-n="12" data-p="73" data-w="1" data-g="1" data-s="1.6" aria-pressed="false">Dry, 5 min calibration</button>
+      <button type="button" data-n="12" data-p="93" data-w="1" data-g="1" data-s="1.6" aria-pressed="false">Dry, best published</button>
+      <button type="button" data-n="4" data-p="90" data-w="3" data-g="1.5" data-s="2.5" aria-pressed="false">Four large targets</button>
+      <button type="button" data-n="40" data-p="90" data-w="1" data-g="0.5" data-s="1" aria-pressed="false">Lab speller, wet cap</button>
+    </div>
+    <label for="c-n">Targets on screen <span class="v" id="c-n-v"></span>
+      <input type="range" id="c-n" min="2" max="40" step="1" value="12">
+    </label>
+    <label for="c-p">Accuracy <span class="v" id="c-p-v"></span>
+      <input type="range" id="c-p" min="50" max="100" step="1" value="90">
+    </label>
+    <label for="c-w">Flicker window per selection (s) <span class="v" id="c-w-v"></span>
+      <input type="range" id="c-w" min="0.5" max="5" step="0.25" value="2">
+    </label>
+    <label for="c-g">Gaze shift and feedback between selections (s) <span class="v" id="c-g-v"></span>
+      <input type="range" id="c-g" min="0" max="3" step="0.25" value="1">
+    </label>
+    <label for="c-s">Selections per character <span class="v" id="c-s-v"></span>
+      <input type="range" id="c-s" min="1" max="3" step="0.1" value="1.6">
+    </label>
+  </fieldset>
+  <div class="out" aria-live="polite">
+    <div class="stat"><span>Bits per selection</span><b id="o-b">0</b></div>
+    <div class="stat"><span>ITR (bits per minute)</span><b id="o-itr">0</b></div>
+    <div class="stat"><span>Selections per minute</span><b id="o-spm">0</b></div>
+    <div class="stat"><span>Corrected characters per minute</span><b id="o-cpm">0</b></div>
+    <p class="note">ITR uses the Wolpaw formula with the full time per selection (window plus gaze shift), which is how online results should be reported. Corrected characters assume each error costs one Undo and one redo, so useful selections scale with 2P &minus; 1. Selections per character near 1.6 reflects a grouped speller with word prediction; a 40-key keyboard with no prediction is about 1.0. These are planning estimates, not measurements.</p>
+  </div>
+</form>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ids = ['c-n', 'c-p', 'c-w', 'c-g', 'c-s'];
+  function bits(n, p) {
+    if (p <= 1 / n) return 0;
+    if (p >= 1) return Math.log2(n);
+    return Math.log2(n) + p * Math.log2(p) + (1 - p) * Math.log2((1 - p) / (n - 1));
+  }
+  function update() {
+    const n = +$('c-n').value, p = +$('c-p').value / 100, w = +$('c-w').value, g = +$('c-g').value, s = +$('c-s').value;
+    $('c-n-v').textContent = n;
+    $('c-p-v').textContent = Math.round(p * 100) + '%';
+    $('c-w-v').textContent = w.toFixed(2);
+    $('c-g-v').textContent = g.toFixed(2);
+    $('c-s-v').textContent = s.toFixed(1);
+    const b = bits(n, p);
+    const t = w + g;
+    const spm = 60 / t;
+    $('o-b').textContent = b.toFixed(2);
+    $('o-itr').textContent = (b * spm).toFixed(1);
+    $('o-spm').textContent = spm.toFixed(1);
+    $('o-cpm').textContent = Math.max(0, (spm * (2 * p - 1)) / s).toFixed(1);
+  }
+  ids.forEach((id) => $(id).addEventListener('input', () => {
+    document.querySelectorAll('#calc .presets button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    update();
+  }));
+  document.querySelectorAll('#calc .presets button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset;
+      $('c-n').value = v.n; $('c-p').value = v.p; $('c-w').value = v.w; $('c-g').value = v.g; $('c-s').value = v.s;
+      document.querySelectorAll('#calc .presets button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      update();
+    });
+  });
+  update();
+})();
+</script>
+
+<h2 id="what-the-public-recordings-show">What the public recordings show</h2>
+<p>The analysis evaluated five decoders on four public datasets covering 307 people. Zhu et al. recorded 102 first-time users wearing the same eight-channel headband with gel and dry pins. The remaining datasets used 64-channel wet caps. The analysis selected sites a headband could reach in the Tsinghua Benchmark (35 people), BETA (70) and eldBETA (100 people aged 51 to 81). The benchmark applies causal filters. BETA also includes preprocessing by the original authors. See <a href="#methods-and-limitations">methods and limitations</a>.</p>
+<p>The short version: four dry contacts at O1, Oz, O2 and POz won't reach 90% accuracy for most people. Eight dry contacts with about five minutes of calibration reach it for 47 of 102 people at 1.5 s windows and 54 at 2 s. Placement matters as much as count; the same number of contacts, placed differently, differs by 5 to 7 points on dry contacts.</p>
+<figure id="fig-recordings">
+  <div class="frame">
+<svg viewBox="0 0 900 498" role="img" aria-labelledby="rec-t rec-d">
+<title id="rec-t">What a headband loses: accuracy by electrodes, channels and calibration</title>
+<desc id="rec-d">Dot plot of mean accuracy over 102 people, 12 targets, 1 second windows, from the public wearable headband dataset. Wet, 8 channels, the full headband: no calibration 70%, about 2 minutes of calibration 85%, about 5 minutes 92%. Dry, 8 channels, the full headband: no calibration 48%, about 2 minutes of calibration 58%, about 5 minutes 73%. Wet, 4 channels, O1, Oz, O2, POz: no calibration 48%, about 2 minutes of calibration 57%, about 5 minutes 71%. Dry, 4 channels, O1, Oz, O2, POz: no calibration 33%, about 2 minutes of calibration 39%, about 5 minutes 51%. Dry, 4 channels, POz, PO3, PO4, Oz (recommended): no calibration 40%, about 2 minutes of calibration 43%, about 5 minutes 58%. Dry, 3 channels, O1, Oz, O2: no calibration 21%, about 5 minutes 34%. Dry, 1 channel, Oz: no calibration 21%, about 5 minutes 27%.</desc>
+<style>
+#fig-recordings { --rec-mark: var(--accent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #fig-recordings { --rec-mark: #6f8ae6; } }
+:root[data-theme="dark"] #fig-recordings { --rec-mark: #6f8ae6; }
+#fig-recordings .grid { stroke: var(--rule); stroke-width: 1; }
+#fig-recordings .track { stroke: var(--rule); stroke-width: 3; stroke-linecap: round; }
+#fig-recordings .ring { fill: var(--surface); }
+#fig-recordings .m-none { fill: var(--surface); stroke: var(--rec-mark); stroke-width: 2.5; }
+#fig-recordings .m-short, #fig-recordings .m-full { fill: var(--rec-mark); }
+#fig-recordings .gate { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 5 4; }
+#fig-recordings .hit { fill: transparent; }
+#fig-recordings g.pt:hover .m-none, #fig-recordings g.pt:hover .m-short, #fig-recordings g.pt:hover .m-full { stroke: var(--ink); stroke-width: 2.5; }
+</style>
+<g font-size="12.5" transform="translate(0 16)">
+<circle class="m-none" cx="7" cy="7" r="6"/><text x="20" y="11.5">No calibration (FBCCA)</text>
+<path class="m-short" d="M7 0.5 L14 13 L0 13 Z" transform="translate(200 0)"/><text x="220" y="11.5">About 2 min (TDCA, 3 looks per target)</text>
+<rect class="m-full" x="0" y="1" width="12" height="12" rx="1.5" transform="translate(500 0)"/><text x="520" y="11.5">About 5 min (TDCA, 9 looks per target)</text>
+</g>
+<line class="grid" x1="360.0" y1="74" x2="360.0" y2="418"/>
+<text x="360.0" y="436" text-anchor="middle" font-size="12" class="muted mono">0</text>
+<line class="grid" x1="460.0" y1="74" x2="460.0" y2="418"/>
+<text x="460.0" y="436" text-anchor="middle" font-size="12" class="muted mono">20</text>
+<line class="grid" x1="560.0" y1="74" x2="560.0" y2="418"/>
+<text x="560.0" y="436" text-anchor="middle" font-size="12" class="muted mono">40</text>
+<line class="grid" x1="660.0" y1="74" x2="660.0" y2="418"/>
+<text x="660.0" y="436" text-anchor="middle" font-size="12" class="muted mono">60</text>
+<line class="grid" x1="760.0" y1="74" x2="760.0" y2="418"/>
+<text x="760.0" y="436" text-anchor="middle" font-size="12" class="muted mono">80</text>
+<line class="grid" x1="860.0" y1="74" x2="860.0" y2="418"/>
+<text x="860.0" y="436" text-anchor="middle" font-size="12" class="muted mono">100</text>
+<text x="610.0" y="456" text-anchor="middle" font-size="12.5" class="muted">percent correct, 12 targets, 1 s window, mean of 102 people</text>
+<line class="gate" x1="810.0" y1="68" x2="810.0" y2="418"/>
+<text x="804.0" y="64" text-anchor="end" font-size="12" class="muted">90% target</text>
+<text x="405.7" y="64" font-size="12" class="muted">chance 8%</text>
+<line class="grid" x1="401.7" y1="68" x2="401.7" y2="74"/>
+<text x="0" y="94" font-size="13.5" font-weight="600">Wet, 8 channels</text>
+<text x="0" y="111" font-size="12" class="muted">the full headband</text>
+<line class="track" x1="712.5" y1="96" x2="820.8" y2="96"/>
+<g class="pt"><title>Wet, 8 channels, the full headband. No calibration: 70%</title><circle class="hit" cx="712.5" cy="96" r="12"/>
+<circle class="ring" cx="712.5" cy="96" r="8.5"/><circle class="m-none" cx="712.5" cy="96" r="6"/>
+</g>
+<g class="pt"><title>Wet, 8 channels, the full headband. About 2 minutes of calibration: 85%</title><circle class="hit" cx="785.3" cy="96" r="12"/>
+<path class="ring" d="M785.3 85.5 L794.8 103.5 L775.8 103.5 Z"/><path class="m-short" d="M785.3 89 L792.3 102 L778.3 102 Z"/>
+</g>
+<g class="pt"><title>Wet, 8 channels, the full headband. About 5 minutes of calibration: 92%</title><circle class="hit" cx="820.8" cy="96" r="12"/>
+<rect class="ring" x="812.3" y="87.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="814.8" y="90" width="12" height="12" rx="1.5"/>
+</g>
+<text x="834.8" y="100.5" font-size="12.5" class="mono">92%</text>
+<text x="0" y="144" font-size="13.5" font-weight="600">Dry, 8 channels</text>
+<text x="0" y="161" font-size="12" class="muted">the full headband</text>
+<line class="track" x1="600.6" y1="146" x2="727.4" y2="146"/>
+<g class="pt"><title>Dry, 8 channels, the full headband. No calibration: 48%</title><circle class="hit" cx="600.6" cy="146" r="12"/>
+<circle class="ring" cx="600.6" cy="146" r="8.5"/><circle class="m-none" cx="600.6" cy="146" r="6"/>
+</g>
+<g class="pt"><title>Dry, 8 channels, the full headband. About 2 minutes of calibration: 58%</title><circle class="hit" cx="650.8" cy="146" r="12"/>
+<path class="ring" d="M650.8 135.5 L660.3 153.5 L641.3 153.5 Z"/><path class="m-short" d="M650.8 139 L657.8 152 L643.8 152 Z"/>
+</g>
+<g class="pt"><title>Dry, 8 channels, the full headband. About 5 minutes of calibration: 73%</title><circle class="hit" cx="727.4" cy="146" r="12"/>
+<rect class="ring" x="718.9" y="137.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="721.4" y="140" width="12" height="12" rx="1.5"/>
+</g>
+<text x="741.4" y="150.5" font-size="12.5" class="mono">73%</text>
+<text x="0" y="194" font-size="13.5" font-weight="600">Wet, 4 channels</text>
+<text x="0" y="211" font-size="12" class="muted">O1, Oz, O2, POz</text>
+<line class="track" x1="601.2" y1="196" x2="714.2" y2="196"/>
+<g class="pt"><title>Wet, 4 channels, O1, Oz, O2, POz. No calibration: 48%</title><circle class="hit" cx="601.2" cy="196" r="12"/>
+<circle class="ring" cx="601.2" cy="196" r="8.5"/><circle class="m-none" cx="601.2" cy="196" r="6"/>
+</g>
+<g class="pt"><title>Wet, 4 channels, O1, Oz, O2, POz. About 2 minutes of calibration: 57%</title><circle class="hit" cx="645.5" cy="196" r="12"/>
+<path class="ring" d="M645.5 185.5 L655.0 203.5 L636.0 203.5 Z"/><path class="m-short" d="M645.5 189 L652.5 202 L638.5 202 Z"/>
+</g>
+<g class="pt"><title>Wet, 4 channels, O1, Oz, O2, POz. About 5 minutes of calibration: 71%</title><circle class="hit" cx="714.2" cy="196" r="12"/>
+<rect class="ring" x="705.7" y="187.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="708.2" y="190" width="12" height="12" rx="1.5"/>
+</g>
+<text x="728.2" y="200.5" font-size="12.5" class="mono">71%</text>
+<text x="0" y="244" font-size="13.5" font-weight="600">Dry, 4 channels</text>
+<text x="0" y="261" font-size="12" class="muted">O1, Oz, O2, POz</text>
+<line class="track" x1="527.2" y1="246" x2="616.2" y2="246"/>
+<g class="pt"><title>Dry, 4 channels, O1, Oz, O2, POz. No calibration: 33%</title><circle class="hit" cx="527.2" cy="246" r="12"/>
+<circle class="ring" cx="527.2" cy="246" r="8.5"/><circle class="m-none" cx="527.2" cy="246" r="6"/>
+</g>
+<g class="pt"><title>Dry, 4 channels, O1, Oz, O2, POz. About 2 minutes of calibration: 39%</title><circle class="hit" cx="552.9" cy="246" r="12"/>
+<path class="ring" d="M552.9 235.5 L562.4 253.5 L543.4 253.5 Z"/><path class="m-short" d="M552.9 239 L559.9 252 L545.9 252 Z"/>
+</g>
+<g class="pt"><title>Dry, 4 channels, O1, Oz, O2, POz. About 5 minutes of calibration: 51%</title><circle class="hit" cx="616.2" cy="246" r="12"/>
+<rect class="ring" x="607.8" y="237.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="610.2" y="240" width="12" height="12" rx="1.5"/>
+</g>
+<text x="630.2" y="250.5" font-size="12.5" class="mono">51%</text>
+<text x="0" y="294" font-size="13.5" font-weight="600">Dry, 4 channels</text>
+<text x="0" y="311" font-size="12" class="muted">POz, PO3, PO4, Oz (recommended)</text>
+<line class="track" x1="561.6" y1="296" x2="650.5" y2="296"/>
+<g class="pt"><title>Dry, 4 channels, POz, PO3, PO4, Oz (recommended). No calibration: 40%</title><circle class="hit" cx="561.6" cy="296" r="12"/>
+<circle class="ring" cx="561.6" cy="296" r="8.5"/><circle class="m-none" cx="561.6" cy="296" r="6"/>
+</g>
+<g class="pt"><title>Dry, 4 channels, POz, PO3, PO4, Oz (recommended). About 2 minutes of calibration: 43%</title><circle class="hit" cx="576.7" cy="296" r="12"/>
+<path class="ring" d="M576.7 285.5 L586.2 303.5 L567.2 303.5 Z"/><path class="m-short" d="M576.7 289 L583.7 302 L569.7 302 Z"/>
+</g>
+<g class="pt"><title>Dry, 4 channels, POz, PO3, PO4, Oz (recommended). About 5 minutes of calibration: 58%</title><circle class="hit" cx="650.5" cy="296" r="12"/>
+<rect class="ring" x="642.0" y="287.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="644.5" y="290" width="12" height="12" rx="1.5"/>
+</g>
+<text x="664.5" y="300.5" font-size="12.5" class="mono">58%</text>
+<text x="0" y="344" font-size="13.5" font-weight="600">Dry, 3 channels</text>
+<text x="0" y="361" font-size="12" class="muted">O1, Oz, O2</text>
+<line class="track" x1="465.8" y1="346" x2="532.0" y2="346"/>
+<g class="pt"><title>Dry, 3 channels, O1, Oz, O2. No calibration: 21%</title><circle class="hit" cx="465.8" cy="346" r="12"/>
+<circle class="ring" cx="465.8" cy="346" r="8.5"/><circle class="m-none" cx="465.8" cy="346" r="6"/>
+</g>
+<g class="pt"><title>Dry, 3 channels, O1, Oz, O2. About 5 minutes of calibration: 34%</title><circle class="hit" cx="532.0" cy="346" r="12"/>
+<rect class="ring" x="523.5" y="337.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="526.0" y="340" width="12" height="12" rx="1.5"/>
+</g>
+<text x="546.0" y="350.5" font-size="12.5" class="mono">34%</text>
+<text x="0" y="394" font-size="13.5" font-weight="600">Dry, 1 channel</text>
+<text x="0" y="411" font-size="12" class="muted">Oz</text>
+<line class="track" x1="462.9" y1="396" x2="497.4" y2="396"/>
+<g class="pt"><title>Dry, 1 channel, Oz. No calibration: 21%</title><circle class="hit" cx="462.9" cy="396" r="12"/>
+<circle class="ring" cx="462.9" cy="396" r="8.5"/><circle class="m-none" cx="462.9" cy="396" r="6"/>
+</g>
+<g class="pt"><title>Dry, 1 channel, Oz. About 5 minutes of calibration: 27%</title><circle class="hit" cx="497.4" cy="396" r="12"/>
+<rect class="ring" x="488.9" y="387.5" width="17" height="17" rx="2.5"/><rect class="m-full" x="491.4" y="390" width="12" height="12" rx="1.5"/>
+</g>
+<text x="511.4" y="400.5" font-size="12.5" class="mono">27%</text>
+</svg>
+  </div>
+  <figcaption>Mean accuracy over the 102 people in the public wearable dataset (Zhu et al. 2021), who each wore the same eight-channel headband once with gel and once with dry pins. Shape, not color, separates the three calibration levels. Four-channel and single-channel rows are subsets of the same recordings, so they share its forehead reference. The recommended four were chosen from these same people (a split-half check put the optimism at two points or less); the best-scoring dry set, POz, PO4, PO5 and PO6, was 2 to 3 points higher but lopsided. About 2 minutes means 36 looks of 2 s each plus cues; about 5 minutes, 108.</figcaption>
+</figure>
+<div class="table-wrap"><table class="dense">
+<caption class="sr-only">Accuracy and people at or above 90%, by configuration</caption>
+<thead><tr><th scope="col">Electrodes and channels</th><th scope="col" class="n">No calibration</th><th scope="col" class="n">About 2 min</th><th scope="col" class="n">About 5 min</th><th scope="col" class="n">People at 90% or better, about 5 min, 1 s (of 102)</th></tr></thead><tbody>
+<tr><td>Wet, 8 channels: the full headband</td><td class="n">70%</td><td class="n">85%</td><td class="n">92%</td><td class="n">77</td></tr>
+<tr><td>Dry, 8 channels: the full headband</td><td class="n">48%</td><td class="n">58%</td><td class="n">73%</td><td class="n">37</td></tr>
+<tr><td>Wet, 4 channels: O1, Oz, O2, POz</td><td class="n">48%</td><td class="n">57%</td><td class="n">71%</td><td class="n">31</td></tr>
+<tr><td>Dry, 4 channels: O1, Oz, O2, POz</td><td class="n">33%</td><td class="n">39%</td><td class="n">51%</td><td class="n">13</td></tr>
+<tr><td>Dry, 4 channels: POz, PO3, PO4, Oz (recommended)</td><td class="n">40%</td><td class="n">43%</td><td class="n">58%</td><td class="n">18</td></tr>
+<tr><td>Dry, 3 channels: O1, Oz, O2</td><td class="n">21%</td><td class="n">not run</td><td class="n">34%</td><td class="n">3</td></tr>
+<tr><td>Dry, 1 channel: Oz</td><td class="n">21%</td><td class="n">not run</td><td class="n">27%</td><td class="n">1</td></tr>
+</tbody></table></div>
+
+<h3 id="fewer-contacts-and-dry-ones">Fewer contacts, and dry ones</h3>
+<p>Going dry and dropping to four channels each cost about 20 points. On the same 102 people at 1 s, with the strongest decoder (TDCA, about five minutes of calibration), going from gel to dry pins cost 19 points with all eight channels, and going from eight dry channels to four (O1, Oz, O2, POz) cost another 22. The data can't say which loss is bigger: four channels cost 3.6 points more, but the 95% interval runs from 2 points less to 9 more. With less calibration, going dry cost more, 27 points against 20 after two minutes and 22 against 15 with none. Without calibration, four dry channels were right 33% of the time on twelve targets, and three (O1, Oz, O2) only 21%.</p>
+<h3 id="where-the-contacts-go">Where the contacts go</h3>
+<p>On the headband, the contacts should center on POz. Across all 70 ways to pick four of its eight sites, POz was the best single site for both contact types. The best dry four without calibration were POz, PO4, PO5 and PO6, and the best wet four were POz, PO3, PO4 and Oz, while O1, Oz, O2 and POz ranked 37th to 56th of 70. The proposed four sites (POz, PO3, PO4, Oz) beat that O-row four by 5 to 7 points dry and 12 to 16 wet, with every interval clear of zero. Choosing sets on half the people and scoring them on the other half lost two points at most in this sample.</p>
+<p>The caps agree only in part. Re-referenced the way a headband would be, to linked mastoids or the forehead, the two young-adult caps put POz, Oz and a lateral PO pair in their best four, and with calibrated TDCA the recommended four beat the O-row four by 4 to 6 points (intervals from 2 to 11). On the older-adult cap the best four were POz, PO6, O1 and Oz, and with TDCA the two sets tied (0.7 points apart, interval from 1 lower to 2 higher). Without calibration the recommended four showed no reliable gain on any cap, and on the older-adult cap it lost 2 points. So the case for it rests on the headband recordings and on trained decoders.</p>
+<p>Ranks alone are noisy. Resampling people moves the O-row set's rank on the caps by 30 to 100 places out of 210. POz and Oz are in the best set in all six re-referenced cap analyses, but narrowly: the best four without POz trail by 1 to 3 points, and on its own POz ranks 7th or 8th of ten sites on the older-adult cap. The lateral pair changes most from one dataset to the next, which is a reason to carry all eight contacts and keep the O row. On the caps the best single site was Oz rather than POz, so part of POz's lead on the headband probably comes from how firmly the band presses each contact.</p>
+<h3 id="calibration-and-the-decoder">Calibration and the decoder</h3>
+<p>Three looks at each target, about two minutes, lifted eight dry channels from 48% without calibration to 58% with TDCA, and about five minutes reached 73%. Ensemble TRCA, the usual choice, scored <em>below</em> no calibration on dry contacts with that little data (27 to 35%). When calibration has to be short, TDCA is the decoder to build around.</p>
+<p>Letting the decoder abstain trades speed for accuracy, and it only works with enough signal. When it may hold back whenever its top two scores are close, eight dry channels with TDCA committed to 55% of selections at 95% correct and 32% at 99%. With gel it committed to 95% at 95% correct. With the 95% threshold set on other people, the median person committed to 56% of selections, but 19 of 102 committed to fewer than a quarter. Four dry channels committed to 5% at 95% correct. The abstain rule reduces how often the confirm step is needed; it doesn't replace it.</p>
+<p>A live decoder has to filter the stream, not each window. Filtering each 1 s window on its own, as a naive live loop would, cost a lot on dry contacts: FBCCA on eight dry channels fell from 48% to 42%, and on four from 33% to 21%. The streaming JavaScript decoder showed the same pattern, with 39% on bare windows and 46% with a causal streaming filter bank (19% and 31% with four dry channels).</p>
+<h3 id="older-adults">Older adults</h3>
+<p>Older adults came close to younger ones with a trained decoder and fell further behind without one. eldBETA recorded 100 volunteers aged 51 to 81 on a gel cap. On a task matched across the three cap sets, the older group with a trained decoder matched BETA's younger volunteers, give or take 5 points (0.4 lower at 1 s; 95% interval from 5.2 lower to 4.2 higher). Without calibration it was 3 points lower at 1 s, inside the uncertainty, and 7 lower at 2 s. Against the Benchmark, recorded like eldBETA in a shielded room, it was 6 to 8 points lower trained and 11 to 14 untrained. Near the ceiling, even the smaller gap means about three times the errors (12% wrong against 3% at 1 s).</p>
+<p>Accuracy on the five flicker frequencies all three cap sets share (8, 9, 10, 11 and 12 Hz, where chance is 20%), with nine channels. Trained means TDCA with three looks per target.</p>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Recording</th>
+<th class="n">People</th>
+<th class="n">No calibration, 1 s</th>
+<th class="n">No calibration, 2 s</th>
+<th class="n">Trained, 1 s</th>
+<th class="n">Trained, 2 s</th>
+</tr></thead>
+<tbody>
+<tr><td>Tsinghua Benchmark: ages 17 to 34, shielded room, 40 targets on screen</td><td class="n">35</td><td class="n">85%</td><td class="n">96%</td><td class="n">97%</td><td class="n">99%</td></tr>
+<tr><td>BETA: ages 10 to 64 (mean 25), not shielded, 40 targets on screen</td><td class="n">70</td><td class="n">74%</td><td class="n">93%</td><td class="n">89%</td><td class="n">93%</td></tr>
+<tr><td>eldBETA: ages 51 to 81, shielded room, 9 targets on screen</td><td class="n">100</td><td class="n">71%</td><td class="n">85%</td><td class="n">88%</td><td class="n">93%</td></tr>
+</tbody>
+</table>
+</div>
+<p>Within the older group, accuracy showed no trend with age: the 28 people aged 68 and over scored as well as the 36 aged 60 and under. A hundred people could miss a weak trend, though, and with only four people over 71 these data say little about anyone past their early seventies. This compares separate studies, and the intervals aren't corrected for multiple comparisons. The older group saw 9 targets flicker at once and the younger groups 40, which may favor the older group, although one study found that the number of flickers on screen didn't change SSVEP amplitude (Wang et al. 2020). Everyone in BETA had used SSVEP before, and the rooms, screens and sessions differ. Published comparisons within a single study are small and point the same way: 16 bits per minute for ten people aged 64 to 76 against 27 for ten aged 19 to 27 on one speller (Volosyak et al. 2017), and slightly lower accuracy for 18 people aged 60 to 75 than for 18 aged 22 to 30 (Zhang et al. 2022).</p>
+<h3 id="what-this-changes">What this changes</h3>
+<ul>
+<li>Any dry build uses eight channels centered on POz, with PO3, PO4, PO5 and PO6 and the O row as supporting sites. The custom board has eight inputs either way, so this costs contacts and comfort, not electronics.</li>
+<li>Semi-dry contacts run as a parallel track from the first pilot. With eight channels and TDCA, gel brought 83 of 102 people to 90% at 1.5 s and dry pins brought 47 (85 and 54 at 2 s).</li>
+<li>TDCA takes over from the first calibrated session, FBCCA covers the start with no setup, and the filters run continuously over the stream instead of window by window.</li>
+<li>The pilot recruits volunteers of all ages and reports people over 50 separately. No public dataset has older adults on dry contacts, and the calibration-free decoder is where older adults fell furthest behind.</li>
+<li>The pilot's pass condition is reachable on this evidence but not certain: 90% at 1.5 s or less for two thirds of volunteers after five minutes of calibration, tested on a different day (see the <a href="#development-plan">development plan</a>).</li>
+</ul>
+<h2 id="hardware">Hardware</h2>
+<p>The proposed pilot uses commercially available boards. Contact performance would inform a later custom band. Prices are US list prices from November 2026.</p>
+<h3 id="off-the-shelf-headsets">Off-the-shelf headsets</h3>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Device</th>
+<th>Sites over visual cortex</th>
+<th>Electrodes</th>
+<th class="n">Price</th>
+<th>Fit for this design</th>
+</tr></thead>
+<tbody>
+<tr><td>g.tec Unicorn Hybrid Black</td><td>PO7, Oz, PO8 (of 8)</td><td>hybrid dry or gel</td><td class="n">$1,518</td><td>Raw data and a Python API (sold separately), but only three fixed posterior sites. On the Tsinghua Benchmark that trio lost about 19 points to nine channels even with gel (5 to 20 on the other two cap sets), so it suits a cross-check, not the pilot.</td></tr>
+<tr><td>OpenBCI Cyton + headband kit</td><td>any, user-placed</td><td>dry comb or gel</td><td class="n">$1,249 + $350</td><td>Best pilot for montage experiments; open hardware</td></tr>
+<tr><td>OpenBCI Ganglion</td><td>any, 4 channels</td><td>dry or gel</td><td class="n">$625</td><td>A cheap check of the four-contact fallback (POz, PO3, PO4, Oz); too few channels for the eight-contact dry baseline</td></tr>
+<tr><td>BrainBit headband</td><td>O1, O2 (plus T3, T4)</td><td>dry</td><td class="n">$499</td><td>Closest to the target form factor; only two occipital sites</td></tr>
+<tr><td>Emotiv EPOC X</td><td>O1, O2 (of 14)</td><td>saline felt</td><td class="n">$999 to $1,199</td><td>Usable; 128 or 256 Hz sampling, saline setup each session</td></tr>
+<tr><td>Neurosity Crown</td><td>PO3, PO4 only</td><td>dry</td><td class="n">about $1,499</td><td>Partial coverage</td></tr>
+<tr><td>Wearable Sensing DSI-VR300</td><td>PO7, Oz, PO8</td><td>dry</td><td class="n">quote</td><td>VR-oriented</td></tr>
+<tr><td>Muse, IDUN, Neurable</td><td>none</td><td>dry</td><td class="n">varies</td><td>Not suitable for SSVEP</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="pilot-parts">Pilot parts</h3>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Item</th>
+<th>Choice</th>
+<th class="n">Price</th>
+</tr></thead>
+<tbody>
+<tr><td>EEG</td><td>OpenBCI Cyton plus EEG headband kit, with all eight electrodes moved to POz, PO3, PO4, PO5, PO6, Oz, O1 and O2</td><td class="n">$1,599</td></tr>
+<tr><td>or</td><td>PiEEG IronBCI (8-channel ADS1299, BLE 5) plus an 8-channel dry cap, at the same sites</td><td class="n">$790</td></tr>
+<tr><td>Cross-check only</td><td>g.tec Unicorn Hybrid Black: 8 channels, but only PO7, Oz and PO8 over the visual cortex, at fixed sites; dry or gel; 250 Hz; raw data, BrainFlow and LSL</td><td class="n">$1,518</td></tr>
+<tr><td>Spare contacts</td><td>OpenBCI 5 mm Ag/AgCl dry combs, pack of 30 (about ten uses each)</td><td class="n">$45 to $50</td></tr>
+<tr><td>Display</td><td>A 240 Hz OLED (the ASUS PG27AQDM has been measured in vision-science papers), or an existing 120 to 144 Hz monitor with variable refresh off</td><td class="n">$549 to $749</td></tr>
+<tr><td>Display timing rig</td><td>Raspberry Pi Pico, Vishay BPW34 photodiode and MCP6002 transimpedance amplifier on a breadboard; the same front end can later feed a spare EEG input</td><td class="n">about $22</td></tr>
+<tr><td><strong>Total</strong></td><td>With the Cyton kit, spare contacts, OLED and timing rig. About $1,600 with the IronBCI kit, and $550 to $750 less with an existing high-refresh monitor</td><td class="n"><strong>about $2,400</strong></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="custom-eight-channel-band">Custom eight-channel band</h3>
+<p>Parts per unit, at one to five units:</p>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Block</th>
+<th>Part</th>
+<th class="n">Price</th>
+</tr></thead>
+<tbody>
+<tr><td>Analog front end</td><td>Two TI ADS1299-4 daisy-chained, or one 8-channel ADS1299. The 8-channel part was out of stock at a major distributor in November 2026, so the board is laid out to take either.</td><td class="n">about $85</td></tr>
+<tr><td>Active electrode buffers</td><td>An OPA376 op-amp at each contact (10 pA bias), so a high-impedance dry contact drives the cable through a low-impedance output</td><td class="n">about $10</td></tr>
+<tr><td>Contacts</td><td>Ag/AgCl dry combs with 5 to 7 mm pins, and a saline-felt semi-dry insert as the alternative</td><td class="n">about $47</td></tr>
+<tr><td>Radio</td><td>Nordic nRF52840 (a Seeed XIAO board for bring-up), BLE with data length extension, sample counters on the device</td><td class="n">$9.90</td></tr>
+<tr><td>Power</td><td>500 mAh LiPo, low-noise regulators, protection; battery-only while worn</td><td class="n">about $23</td></tr>
+<tr><td>Board and band</td><td>PCB assembly in small batches; elastic strap with 3D-printed contact carriers and shielded leads</td><td class="n">about $27 to $45</td></tr>
+<tr><td><strong>Parts per unit</strong></td><td>Excluding tools, enclosure iterations and the display. Estimated battery life is about 17 to 20 hours.</td><td class="n"><strong>about $200 to $220</strong></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="engineering-notes">Engineering notes</h3>
+<p>The signal is won or lost at the contact. The ADS1299 has about 1 µV peak-to-peak input noise at 250 samples per second, but dry contacts run at hundreds of kilohms (262 kΩ against 20 kΩ wet in Zhu 2021), and mismatched contact impedance turns mains hum into a common-mode error of a few microvolts, about the size of the SSVEP itself. Active buffering at each contact, short shielded leads, a driven bias electrode and live per-contact impedance matter more than the amplifier.</p>
+<p>Calibration narrows the dry gap, and contact design has to close the rest. Xing et al. 2018 put claw-shaped dry electrodes in a headband at the same eight sites, with a forehead reference, and reached 93.2% dry against 97.4% wet with TRCA and 1 s windows. Their 11 people had used electrodes before, calibration took about four minutes, and the dry contacts ran at about 39 kΩ, against 262 kΩ for the pins in Zhu 2021. Zhu's 102 first-time users also wore a headband, and their dry contacts reached 73% against 92% wet at 1 s even after about five minutes of calibration with TDCA. That gap is why semi-dry contacts are a parallel track rather than an afterthought.</p>
+<p>Comfort is the other half. Only about a fifth of Zhu's 102 participants called the dry electrodes comfortable. Pin length, spring force and staying clear of a wheelchair headrest matter as much as impedance for daily use.</p>
+<p>The radio needs careful packing more than bandwidth. Eight 24-bit channels at 250 Hz is 48 kbit/s, far below what BLE carries, but Apple devices impose connection intervals of at least 15 ms, so several samples go in each packet, with a counter to catch gaps.</p>
+<p>The display has to be fast, and it has to be measured. In a 2025 study, a 240 Hz OLED switched in under a millisecond with a clean square waveform, while a 144 Hz LCD averaged about 8 ms transitions and spent little of each frame at full brightness (Abu Haila et al. 2025). Variable refresh rate has to be off. LEDs outperformed an LCD for SSVEP in a direct comparison, 0.938 against 0.853 accuracy (Xie et al. 2016).</p>
+<p>Electrical safety comes before anyone wears it: battery-only operation while worn, series current limiting on every electrode line, the lowest DC lead-off current setting, and a USB isolator on the bench, which isn't medical isolation. The EEG particular standard is now IEC 80601-2-26, which replaced IEC 60601-2-26. A product's skin-contact materials need ISO 10993 testing for cytotoxicity, sensitization and irritation.</p>
+<h3 id="display-timing-rig">Display timing rig</h3>
+<p>Software timestamps record when a frame was submitted, not when light reached the eye, so every display path gets graded with a photodiode before anyone looks at it. A BPW34 photodiode and a transimpedance amplifier feed a Raspberry Pi Pico sampling at 100 kHz. A browser page plays a 90-second test and a 10-minute endurance run under the sensor, then grades frequency, phase, missed frames, onset jitter, latency and delivered modulation depth. A positive control of deliberate stalls confirms that the rig catches a dropped frame. Each candidate path gets tested full-screen and as an overlay over other applications, idle and under load, with variable refresh, motion smoothing and auto-brightness off.</p>
+<p>A published bench test of browser stimuli, which averaged a tachometer over minutes, came within about 0.011 Hz of the intended frequencies (Camilleri et al. 2020). That method can't see a single dropped frame, and the rig can. Its software works against simulated displays; the hardware hasn't been built.</p>
+<h2 id="software">Software</h2>
+<figure id="fig-head">
+  <div class="frame">
+    <svg class="fit" viewBox="0 0 680 440" role="img" aria-labelledby="head-t head-d" style="max-width: 42rem; margin: 0 auto;">
+      <title id="head-t">Electrode positions, seen from above</title>
+      <desc id="head-d">Top view of a head with the nose at the top. A wide pad across the back of the head holds eight contacts at POz, PO3, PO4, PO5, PO6, Oz, O1 and O2, the layout of the 102-person public headband dataset. Four of them, POz, PO3, PO4, Oz, are drawn filled: the set to keep if a build must drop to four. Reference and bias on the forehead (Fpz), where both published dry-headband studies put them; the strap that holds the back pad carries them.</desc>
+      <style>
+        #fig-head .ctx { fill: var(--rule); }
+        #fig-head .core { fill: var(--accent); stroke: var(--accent); stroke-width: 2; }
+        #fig-head .core-t { fill: var(--accent-ink); }
+        #fig-head .dev { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+        #fig-head .ref { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 2; }
+        #fig-head .head { fill: var(--bg); stroke: var(--muted); stroke-width: 2; }
+        #fig-head .band { stroke: var(--band); fill: none; stroke-linecap: butt; }
+      </style>
+      <path class="head" d="M192.0 33.0 L205.0 17.0 L218.0 33.0"/>
+      <ellipse class="head" cx="19.0" cy="215.0" rx="10" ry="28"/>
+      <ellipse class="head" cx="391.0" cy="215.0" rx="10" ry="28"/>
+      <circle class="head" cx="205.0" cy="215.0" r="180.0"/>
+      <path class="band" style="stroke-width: 66" d="M309.4 330.9 L305.1 334.7 L300.6 338.3 L296.0 341.7 L291.3 344.9 L286.5 348.0 L281.6 350.9 L276.5 353.6 L271.4 356.2 L266.2 358.5 L260.9 360.6 L255.5 362.6 L250.1 364.3 L244.6 365.9 L239.0 367.2 L233.4 368.4 L227.8 369.3 L222.1 370.1 L216.4 370.6 L210.7 370.9 L205.0 371.0 L199.3 370.9 L193.6 370.6 L187.9 370.1 L182.2 369.3 L176.6 368.4 L171.0 367.2 L165.4 365.9 L159.9 364.3 L154.5 362.6 L149.1 360.6 L143.8 358.5 L138.6 356.2 L133.5 353.6 L128.4 350.9 L123.5 348.0 L118.7 344.9 L114.0 341.7 L109.4 338.3 L104.9 334.7 L100.6 330.9"/>
+      <path class="band" style="stroke-width: 16" d="M92.4 349.2 L84.4 342.1 L76.9 334.5 L69.8 326.4 L63.3 318.0 L57.2 309.1 L51.8 299.9 L46.9 290.4 L42.6 280.6 L38.9 270.6 L35.8 260.3 L33.3 249.9 L31.5 239.4 L30.3 228.7 L29.8 218.1 L30.0 207.4 L30.8 196.7 L32.2 186.1 L34.3 175.6 L37.0 165.2 L40.4 155.1 L44.3 145.1 L48.9 135.5 L54.0 126.1 L59.8 117.0 L66.0 108.3 L72.8 100.1 L80.0 92.2 L87.8 84.8 L95.9 77.9 L104.5 71.5 L113.5 65.6 L122.7 60.3 L132.3 55.6 L142.2 51.4 L152.3 47.9 L162.6 45.0 L173.1 42.7 L183.6 41.1 L194.3 40.1 L205.0 39.8"/>
+      <path class="band" style="stroke-width: 16" d="M317.6 349.2 L325.6 342.1 L333.1 334.5 L340.2 326.4 L346.7 318.0 L352.8 309.1 L358.2 299.9 L363.1 290.4 L367.4 280.6 L371.1 270.6 L374.2 260.3 L376.7 249.9 L378.5 239.4 L379.7 228.7 L380.2 218.1 L380.0 207.4 L379.2 196.7 L377.8 186.1 L375.7 175.6 L373.0 165.2 L369.6 155.1 L365.7 145.1 L361.1 135.5 L356.0 126.1 L350.2 117.0 L344.0 108.3 L337.2 100.1 L330.0 92.2 L322.2 84.8 L314.1 77.9 L305.5 71.5 L296.5 65.6 L287.3 60.3 L277.7 55.6 L267.8 51.4 L257.7 47.9 L247.4 45.0 L236.9 42.7 L226.4 41.1 L215.7 40.1 L205.0 39.8"/>
+      <text x="205.0" y="425.0" text-anchor="middle" font-size="12" class="muted">back pad across the occiput, strap to the forehead</text>
+      <g><circle cx="205.0" cy="125.0" r="4" class="ctx"/><text x="205.0" y="116.0" text-anchor="middle" font-size="11" class="muted mono">Fz</text></g>
+      <g><circle cx="205.0" cy="215.0" r="4" class="ctx"/><text x="205.0" y="206.0" text-anchor="middle" font-size="11" class="muted mono">Cz</text></g>
+      <g><circle cx="115.0" cy="215.0" r="4" class="ctx"/><text x="115.0" y="206.0" text-anchor="middle" font-size="11" class="muted mono">C3</text></g>
+      <g><circle cx="295.0" cy="215.0" r="4" class="ctx"/><text x="295.0" y="206.0" text-anchor="middle" font-size="11" class="muted mono">C4</text></g>
+      <g><circle cx="205.0" cy="305.0" r="4" class="ctx"/><text x="205.0" y="296.0" text-anchor="middle" font-size="11" class="muted mono">Pz</text></g>
+      <g><circle cx="146.7" cy="301.5" r="4" class="ctx"/><text x="146.7" y="292.5" text-anchor="middle" font-size="11" class="muted mono">P3</text></g>
+      <g><circle cx="263.3" cy="301.5" r="4" class="ctx"/><text x="263.3" y="292.5" text-anchor="middle" font-size="11" class="muted mono">P4</text></g>
+      <g><circle cx="118.5" cy="359.0" r="14" class="dev"/><text x="118.5" y="362.0" text-anchor="middle" font-size="8.2" class="mono">PO5</text></g>
+      <g><circle cx="291.5" cy="359.0" r="14" class="dev"/><text x="291.5" y="362.0" text-anchor="middle" font-size="8.2" class="mono">PO6</text></g>
+      <g><circle cx="149.3" cy="386.2" r="14" class="dev"/><text x="149.3" y="389.2" text-anchor="middle" font-size="8.2" class="mono">O1</text></g>
+      <g><circle cx="260.7" cy="386.2" r="14" class="dev"/><text x="260.7" y="389.2" text-anchor="middle" font-size="8.2" class="mono">O2</text></g>
+      <g><circle cx="205.0" cy="350.0" r="14" class="core"/><text x="205.0" y="353.0" text-anchor="middle" font-size="8.2" font-weight="700" class="mono core-t">POz</text></g>
+      <g><circle cx="146.4" cy="346.5" r="14" class="core"/><text x="146.4" y="349.5" text-anchor="middle" font-size="8.2" font-weight="700" class="mono core-t">PO3</text></g>
+      <g><circle cx="263.6" cy="346.5" r="14" class="core"/><text x="263.6" y="349.5" text-anchor="middle" font-size="8.2" font-weight="700" class="mono core-t">PO4</text></g>
+      <g><circle cx="205.0" cy="395.0" r="14" class="core"/><text x="205.0" y="398.0" text-anchor="middle" font-size="8.2" font-weight="700" class="mono core-t">Oz</text></g>
+      <g><rect x="180.0" y="31.0" width="22" height="22" rx="3" class="ref"/><rect x="208.0" y="31.0" width="22" height="22" rx="3" class="ref"/><text x="205.0" y="69.0" text-anchor="middle" font-size="10" class="mono">REF  BIAS</text></g>
+      <g transform="translate(445 70)" font-size="13">
+        <text x="0" y="0" font-weight="700" font-size="14">Key</text>
+        <circle cx="12" cy="30" r="10.5" class="core"/><text x="32" y="26">If only four:</text><text x="32" y="42" class="muted">POz, PO3, PO4, Oz</text>
+        <circle cx="12" cy="72" r="10" class="dev"/><text x="32" y="68">The other four of eight:</text><text x="32" y="84" class="muted">PO5, PO6, O1, O2</text>
+        <rect x="1" y="102" width="22" height="22" rx="3" class="ref"/><text x="32" y="112">Reference and bias</text><text x="32" y="128" class="muted">on the forehead (Fpz)</text>
+        <circle cx="12" cy="154" r="4" class="ctx"/><text x="32" y="158" class="muted">Other 10-20 sites, for orientation</text>
+        <line x1="0" y1="188" x2="24" y2="188" class="band" style="stroke-width: 14"/><text x="32" y="192">Band</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption>Where the contacts go. Shape carries the meaning (filled circle, outlined circle, square), so the map reads the same without color. Eight contacts is the baseline for any dry build, and the filled four are the ones to keep if a build has to drop to four. Reference and bias sit on the forehead, as in both published dry headbands; in the cap recordings a forehead reference scored within two points of linked mastoids for the younger groups and 1 to 4 points below it for the older group. The pilot also tries a reference behind the ear with older volunteers.</figcaption>
+</figure>
+
+<p>The application has five layers. Acquisition reads samples, checks contacts, timestamps them and detects gaps, using BrainFlow for off-the-shelf boards and Lab Streaming Layer to share streams between processes. Timing records when each frame actually lit up, from a photodiode patch in a screen corner on a spare EEG or auxiliary channel, because software timestamps only say when a frame was submitted. The decoder turns a window of EEG into a score for each target, or abstains, with filters running continuously over the stream. The interaction layer decides whether to act. Output speaks, types or acts through system speech, UI Automation, AXUIElement or AT-SPI, and HID switch reports, which reach existing apps and switch access without custom integrations.</p>
+<h3 id="decoder-roadmap">Decoder roadmap</h3>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Stage</th>
+<th>Decoder</th>
+<th>Data needed</th>
+<th>Ship when</th>
+</tr></thead>
+<tbody>
+<tr><td>Day one</td><td>FBCCA (Chen 2015 filter bank and weights) with dynamic stopping that can abstain; unsupervised online adaptation from confident trials only (OACCA, then OAECA)</td><td>None. Distinct frequencies: the twelve of Zhu 2021 (9.25 to 14.75 Hz), at about 50% modulation depth</td><td>False activations per minute have been measured at rest and while reading</td></tr>
+<tr><td>Short setup</td><td>TDCA once two or more blocks exist; stCCA or multi-stimulus eCCA/eTRCA with one or two trials per target; no plain TRCA with very few trials</td><td>About two minutes: twelve targets, 2 s each, three times. On the public dry-headband recordings this lifted eight-channel TDCA 10 points above FBCCA at 1 s, while ensemble TRCA fell below it</td><td>It beats day-one accuracy for the same person in a held-out session</td></tr>
+<tr><td>Across people</td><td>A representative-model cold start, transferred templates, or a pretrained network adapted with unlabeled data</td><td>The Zhu 2021 dry and wet recordings (102 people, CC BY 4.0), plus data from the system's own users with their consent</td><td>At least 10 points better than FBCCA at 1 s on the dry recordings, leave-one-subject-out, including a four-channel test</td></tr>
+<tr><td>In parallel from the pilot</td><td>Textured burst c-VEP (Timeflux burst app, MIT)</td><td>About 1.5 minutes of calibration data. With that much, textured targets reached 94 to 96% on eight dry contacts where plain flashing reached 66% (Dehais 2024, five targets)</td><td>Comfort and accuracy beat SSVEP in a within-person comparison</td></tr>
+</tbody>
+</table>
+</div>
+<p>Online speed gets reported as ITR including gaze-shift time, with corrected characters per minute next to it.</p>
+<h3 id="open-source-components">Open-source components</h3>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Project</th>
+<th>Use</th>
+<th>License</th>
+<th>Last activity</th>
+</tr></thead>
+<tbody>
+<tr><td>MOABB</td><td>Dataset loaders (18 SSVEP, 8 c-VEP) and CCA, TRCA and TDCA pipelines for benchmarking</td><td>BSD-3</td><td>2026-11</td></tr>
+<tr><td>BrainFlow</td><td>One acquisition API across OpenBCI, Unicorn, BrainBit, Crown, PiEEG and IronBCI</td><td>MIT</td><td>2026-11</td></tr>
+<tr><td>Lab Streaming Layer</td><td>Synchronized streams between acquisition, stimulus and decoder processes</td><td>MIT</td><td>active</td></tr>
+<tr><td>MetaBCI</td><td>The broadest maintained decoder set, including TDCA, plus stimulus presentation</td><td>GPL-2.0 (copyleft; affects a closed product)</td><td>2026-11</td></tr>
+<tr><td>meegkit</td><td>TRCA and denoising (ZapLine for line noise)</td><td>BSD-3</td><td>2026-08</td></tr>
+<tr><td>pyRiemann</td><td>Riemannian alignment for transfer learning</td><td>BSD-3</td><td>2026-11</td></tr>
+<tr><td>PyntBCI</td><td>c-VEP, zero-training decoding, Bayesian dynamic stopping</td><td>BSD-3</td><td>2026-08</td></tr>
+<tr><td>Timeflux and its burst app</td><td>Real-time pipeline with a browser interface; a working burst c-VEP app</td><td>MIT</td><td>2024-12</td></tr>
+<tr><td>PsychoPy or Psychtoolbox</td><td>A frame-accurate native stimulus baseline to compare a browser renderer against</td><td>varies by project</td><td>active</td></tr>
+<tr><td>TRCA reference code (Nakanishi)</td><td>The original TRCA implementation, to check a port against</td><td>MIT</td><td>2023-12</td></tr>
+<tr><td>SSVEP Analysis Toolbox</td><td>Wide algorithm coverage for comparisons</td><td>no license file, so reference only</td><td>2024-07</td></tr>
+</tbody>
+</table>
+</div>
+<p>The reference decoder uses dependency-free JavaScript and runs in browser workers and Node.js tests.</p>
+<h2 id="development-plan">Development plan</h2>
+<p>The phases run in the order that tests the riskiest assumptions first, while testing them is cheap. Each ends with a pass condition that has to hold before the next phase is worth its cost. The durations assume one person working part-time with occasional help, and they're estimates.</p>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Phase</th>
+<th>Duration</th>
+<th>Question</th>
+<th>Status</th>
+</tr></thead>
+<tbody>
+<tr><td>0. Desk validation</td><td>2 to 3 weeks</td><td>What does a headband lose, and does the display emit what it should?</td><td>Decoder analysis done; timing rig tested in simulation</td></tr>
+<tr><td>1. Off-the-shelf pilot</td><td>4 to 6 weeks</td><td>Which contacts reach 90% for most people, across days?</td><td>Not started</td></tr>
+<tr><td>2. Communication screen</td><td>6 to 8 weeks</td><td>Is it fast enough, and quiet enough when idle, for daily AAC?</td><td>Not started</td></tr>
+<tr><td>3. Computer control</td><td>6 to 8 weeks</td><td>Can it run everyday tasks in real applications?</td><td>Not started</td></tr>
+<tr><td>4. Custom headband</td><td>8 to 12 weeks, overlapping</td><td>Can a purpose-built band match the pilot hardware?</td><td>Not started</td></tr>
+<tr><td>5. Clinical study</td><td>Months, with partners</td><td>Do people who need it choose to use it?</td><td>Not started</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="phase-0-desk-validation-2-to-3-weeks">Phase 0: desk validation (2 to 3 weeks)</h3>
+<p>Run training-free and calibrated decoders on public recordings restricted to headband sites, with causal filtering, and reproduce published results. That part is done for four datasets and 307 people. Then build the display timing rig and grade each candidate display path: full-screen and as an overlay over other applications, idle and under load, with variable refresh, motion smoothing and auto-brightness off. The rig's software works end to end on simulated displays; the hardware, about $22 of parts, isn't built.</p>
+<p><strong>Pass condition.</strong> Published FBCCA accuracy reproduced within a few points on the full montage: met, within 1.3 points at 1 s with the paper's offline filtering. The four-channel loss measured on the dry recordings: met, 22 points with TDCA and 15 with FBCCA. Frequency error under 0.01 Hz and no unexplained dropped frames in 10 minutes on the chosen display path: still open.</p>
+<h3 id="phase-1-off-the-shelf-pilot-4-to-6-weeks">Phase 1: off-the-shelf pilot (4 to 6 weeks)</h3>
+<p>An eight-channel ADS1299 board (OpenBCI Cyton) on a strap with interchangeable dry comb, soft multipin and saline-sponge contacts at POz, PO3, PO4, PO5, PO6, Oz, O1 and O2. That's the wearable dataset's layout, so results compare directly with its 102 people. A g.tec Unicorn serves only as a cross-check: its three posterior electrodes at PO7, Oz and PO8 scored 43% without calibration and 77% with TDCA at 1 s on the Tsinghua Benchmark's forty targets, against 62% and 97% for nine lab channels, even with gel in a shielded room.</p>
+<p>Screened adult volunteers try each option in the same session: a wet reference against each dry contact, eight channels against four, full against reduced modulation depth, the low-frequency profile against the comfort profile, plain flicker against textured burst-coded targets, and a forehead reference against one behind the ear. Adults over 50 are included and reported separately. Setup time, contact comfort, headrest effects and discomfort ratings all get recorded. TDCA is trained at three looks per target (about two minutes) and nine (about five) on one day and tested on another, with dry and semi-dry contacts running in parallel from the start.</p>
+<p><strong>Pass condition.</strong> With the chosen contacts and eight channels, at least 90% accuracy at 1.5 s or less on twelve targets for at least two thirds of volunteers, after five minutes of calibration or less, tested on a different day from the calibration; and setup in under 10 minutes by someone who didn't design the band. For scale, on public data within a single session, about five minutes of calibration brought 83 of 102 people to 90% at 1.5 s with gel and 47 with dry pins (85 and 54 at 2 s). If dry contacts can't clear it, the product ships with semi-dry contacts.</p>
+<h3 id="phase-2-the-communication-screen-6-to-8-weeks">Phase 2: the communication screen (6 to 8 weeks)</h3>
+<p>The twelve-target speller with grouped letters, a local prediction model, phrases, Undo, Speak and Rest; the arm, choose, confirm state machine; and the stimulus budget enforced in code. Then long asynchronous sessions that mix communication with reading, conversation and video, counting false committed actions per hour, missed intended selections and corrected characters per minute.</p>
+<p><strong>Pass condition.</strong> At least 15 corrected characters per minute with prediction, the low end of what people with ALS said would satisfy them, and no more than one false committed action in 6 hours of mixed use, on the way to one in 12.</p>
+<h3 id="phase-3-computer-control-6-to-8-weeks">Phase 3: computer control (6 to 8 weeks)</h3>
+<p>Flicker hints over real applications, on one operating system first: macOS through AXUIElement, or Windows through UI Automation, which reaches more AAC users. Then the LED switch bar, decoded by the headband and reported as standard HID switches and through Apple's BCI HID profile to drive Switch Control on iPad.</p>
+<p><strong>Pass condition.</strong> A set of everyday tasks (open a message, reply, browse to a page, adjust the volume) completed with flicker hints at a measured success rate and time, compared with the same person's existing access method.</p>
+<h3 id="phase-4-the-custom-headband-8-to-12-weeks-overlapping">Phase 4: the custom headband (8 to 12 weeks, overlapping)</h3>
+<p>A custom board with an ADS1299 (or two ADS1299-4), actively buffered dry electrodes, an nRF52840 radio, battery-only operation, sample counters and on-device timestamps. A band shaped for the back of the head, with local compliance at each contact, a single size adjustment, nothing pressing where a wheelchair headrest sits, and a live display of each contact's signal quality. Pre-compliance testing against IEC 60601-1 and IEC 80601-2-26, and biocompatibility of the skin-contact materials (ISO 10993), before any regulatory filing.</p>
+<p><strong>Pass condition.</strong> The custom band matches the Phase 1 dry results on the same volunteers.</p>
+<h3 id="phase-5-people-who-need-it-months-with-partners">Phase 5: people who need it (months, with partners)</h3>
+<p>An ethics-approved study with a clinical partner, for adults with ALS or other conditions whose eye tracking is unreliable and who can still open their eyes and roughly fixate. Vision and photosensitivity are screened, and caregivers are involved from the first session. The main outcome is voluntary use time against the person's existing access method, the same outcome CHOICE uses, with corrected characters per minute and false actions per hour alongside.</p>
+<p><strong>Pass condition.</strong> People choose to use it on their own time. If they don't, finding out why comes before building anything else.</p>
+<h3 id="when-to-stop-or-change-course">When to stop or change course</h3>
+<ul>
+<li>Dry contacts in a band can't reach 80% at 2 s for most volunteers after two rounds of electrode changes: switch to semi-dry contacts or a light cap and accept the setup cost.</li>
+<li>False actions stay above one per hour even with arming and preview: require a residual switch for arming.</li>
+<li>The timing rig shows that the overlay path drops frames under normal load: fall back to the full-screen communication app and the LED bar.</li>
+<li>A freedom-to-operate review finds a blocking patent: redesign that part before going further.</li>
+</ul>
+<h2 id="open-risks">Open risks</h2>
+<ul>
+<li>Dry contacts may not carry enough signal. Four dry contacts failed for most people in the public recordings. Same-session calibration can flatter the numbers, and an average hides people for whom dry contacts never work, so the setup screen reports each person's contact quality and commit rate, and the pilot tests across days.</li>
+<li>Looking will sometimes be taken as choosing. Attention doesn't establish intention, and nobody has solved this "Midas touch" problem. The interaction layer carries intent, and false committed actions per hour is a main outcome.</li>
+<li>In the 32-person comparison, eye tracking was faster among participants able to use all systems. The proposed pilot compares access methods within participants and records who can complete each task.</li>
+<li>SSVEP may not be the best visual code. A 2026 head-to-head found c-VEP faster and more accurate with four targets, and textured burst codes did better than plain flashing on dry contacts. SSVEP stays for day one because it works without calibration, and the pilot compares the two in the same people.</li>
+<li>People may prefer active control. People with locked-in syndrome surveyed by Branco et al. 2021 preferred active strategies to reactive ones, and SSVEP is reactive. Voluntary daily use as the clinical outcome would show that directly.</li>
+<li>Older users on dry contacts are untested. The only older-adult recordings are on gel.</li>
+<li>Platforms limit what's possible. iOS doesn't let third-party apps draw over other apps, and Apple's BCI HID profile doesn't list macOS, which is why the LED bar exists and flicker hints start on a desktop operating system.</li>
+<li>Phase codes do nothing without calibration, since sine-cosine CCA can't see phase. The training-free stage uses distinct frequencies, and phase comes in only with template decoders after calibration.</li>
+<li>Patents cover nearby ground (listed below). A freedom-to-operate review by patent counsel comes before any product investment.</li>
+</ul>
+<h2 id="related-work-and-market">Related work and market</h2>
+<p>Research platforms include g.tec, Wearable Sensing, OpenBCI and BrainBit. Posterior electrode coverage and access to raw recordings are important criteria for a visual BCI.</p>
+<h3 id="rutgers-chatbci-assist">Rutgers ChatBCI-Assist</h3>
+<p>Laleh Najafizadeh's Integrated Systems and NeuroImaging Laboratory announced ChatBCI-Assist on 2026-11-20. Rows and columns of a letter grid flash on a screen, an EEG cap records the P300 response to the flash that contains the wanted item, and a language model fine-tuned on ALS communication examples runs locally to predict words and intended meaning. The paper (Hong, Rao, Wang and Najafizadeh, <em>IEEE Transactions on Biomedical Engineering</em> 73(8), August 2026) reports an estimated 105.2 bits per minute, 19.7 characters per minute when copying text and 30.7 when spelling by intent. All participants so far are healthy, testing with people with ALS is being planned, and a provisional patent has been filed. It uses a different signal (P300) and a cap rather than a headband, but its spelling-by-intent mode, which made the same EEG signal half again as productive, shaped the language layer here.</p>
+<h3 id="apples-bci-hid-profile">Apple's BCI HID profile</h3>
+<p>Apple announced the profile on 2025-05-13 and documents it for iOS, iPadOS, Mac Catalyst and visionOS 26. A BCI device that identifies itself with Apple's HID descriptor (usage page 0x60) drives Switch Control and AssistiveTouch with no driver, and the descriptor covers "implanted or external" sensors. The device can report signal quality (shown as an overlay), 32 buttons, a 1D gliding cursor or a 2D or 3D pointer in relative or absolute mode, and direct selection of an item by index. Switch Control sends back the current scan cycle: the number of items, the focused item and a cycle identifier. It withholds keyboard keys for privacy. Synchron, which makes an implant, is the only company publicly using it, and macOS isn't among the documented platforms.</p>
+<p>For a non-invasive design, that means a decoder that sends "next" and "select" buttons, or picks an item by index from the scan report, can work across iPhone, iPad and Vision Pro without a custom app. iOS doesn't let a third-party app draw flicker over other apps, though, so on Apple's mobile devices the stimulus has to live off the screen. That's the job of the LED switch bar.</p>
+<h3 id="research-2024-to-2026">Research, 2024 to 2026</h3>
+<p>A calibrated 40-target speller on a gel cap reached 325 bits per minute online (Nakanishi et al. 2018). Intended-use studies also need to measure setup time, correction effort and successful messages.</p>
+<p>In a four-target online comparison, c-VEP scored 97.8% at 1.15 s per selection and SSVEP 93.4% at 1.94 s, and flicker-free motion variants traded accuracy for comfort (Scheppink et al., <em>Frontiers in Neuroergonomics</em> 2026). On an eight-contact dry headset, burst codes drawn as small textured patches reached 94 to 96% with five targets (Dehais et al. 2024).</p>
+<p>Language models are moving into spellers. Besides ChatBCI-Assist, MindChat (Zhejiang University, an arXiv preprint from 2025-07-29) paired an SSVEP speller with GPT-4o and reported 62% fewer keystrokes and 33% less time than a standard speller in a pseudo-online test with ten healthy users. On the sensor side, Georgia Tech's microneedle sensors, placed between hair follicles, controlled AR video calls with 96.4% accuracy in six people (<em>PNAS</em>, 2025-04-07).</p>
+<h3 id="where-this-fits">Where this fits</h3>
+<p>A proposed local AAC system would combine editable language predictions, configurable targets, caregiver setup and access to alternative inputs. A practical comparison should measure successful communication, fatigue and voluntary use across days.</p>
+<h3 id="patents">Patents</h3>
+<p>Two MIT patents address visual tagging and display timing. The summaries below follow the published abstracts.</p>
+<ul>
+<li>US 11,445,972 (MIT, 2022-09-20): imperceptible flicker above the fusion rate, with refresh-rate compensation.</li>
+<li>US 12,667,298 (MIT, 2026-06-30), a continuation of US 11,445,972: according to its abstract, computer operations mapped to visual elements that carry imperceptible flicker, which can be added to an existing display without visible change.</li>
+</ul>
+<p>Anyone turning this into a product needs a freedom-to-operate review by patent counsel first.</p>
+<h2 id="regulation-and-reimbursement">Regulation and reimbursement</h2>
+<p>Regulatory classification and coverage depend on intended use, claims and jurisdiction. The discussion below identifies questions for further review.</p>
+<p>In the US, an access method for AAC fits the description of a powered communication system (21 CFR 890.3710, product code ILQ, Class II, exempt from 510(k)). The exemption doesn't apply to a "different fundamental scientific technology" (21 CFR 890.9), and EEG-driven selection plausibly is one, with no EEG communication device to serve as a predicate. The closest precedent is IpsiHand, an EEG-driven rehabilitation device that received De Novo authorization DEN200046 in April 2021, creating a new Class II regulation (890.5420). The likely path is an early pre-submission meeting with FDA and then a De Novo request. FDA's only BCI guidance (May 2021) covers implanted devices and points non-implanted BCIs to the pre-submission process, and no non-invasive BCI has been cleared for communication.</p>
+<p>Medicare's speech-generating device policy (LCD L33739, article A52469) covers eye tracking and EMG sensor accessories with an evaluation by a speech-language pathologist, and never mentions BCI or EEG. An SSVEP access method would most plausibly bill as an E2599 accessory with an E2510 device. E2513 describes "bioelectric signals" but is defined as an EMG sensor. Computer control beyond speech, text, email and phone appears to fall outside the speech-generating device benefit.</p>
+<p>In the European Union, MDR guidance probably puts an access device with no diagnostic claim in Class I. A claim to monitor brain state would raise the class.</p>
+<p>Coverage puts a speech-language pathologist at the center of the funding path, which is one more reason to build it AAC-first.</p>
+<h2 id="methods-and-limitations">Methods and limitations</h2>
+<p>The recordings are of volunteers with normal or corrected vision, in labs. People with ALS, people with limited eye movement and older adults on dry contacts aren't in them. Calibration and testing came from the same session, so generalization across days remains uncertain. The four-channel results are subsets of an eight-channel recording with a forehead reference, not a band designed for four contacts, which could press them better. The headband recordings come from one 60 Hz LCD and twelve targets, and none of the datasets has long idle periods, so false activations during hours of real use remain unmeasured. The older-adult comparison is across separate studies with different rooms, screens and numbers of targets. The display timing rig has only run against simulated displays.</p>
+<details>
+<summary>Datasets, processing and checks</summary>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Dataset</th>
+<th class="n">People</th>
+<th>Ages</th>
+<th>Recording</th>
+<th class="n">Targets</th>
+</tr></thead>
+<tbody>
+<tr><td>Zhu et al. 2021, wearable</td><td class="n">102</td><td>8 to 52, all first-time users</td><td>Eight-channel headband (POz, PO3, PO4, PO5, PO6, Oz, O1, O2) with a forehead reference, worn once with gel and once with dry pins; 60 Hz LCD</td><td class="n">12</td></tr>
+<tr><td>Tsinghua Benchmark (Wang et al. 2017)</td><td class="n">35</td><td>17 to 34</td><td>64-channel wet cap, shielded room</td><td class="n">40</td></tr>
+<tr><td>BETA (Liu et al. 2020)</td><td class="n">70</td><td>10 to 64, mean 25</td><td>64-channel wet cap, not shielded; all had used SSVEP before</td><td class="n">40</td></tr>
+<tr><td>eldBETA (Liu et al. 2022)</td><td class="n">100</td><td>51 to 81</td><td>64-channel wet cap, shielded room</td><td class="n">9</td></tr>
+</tbody>
+</table>
+</div>
+<p>Every wearable file and eldBETA archive matched its published MD5 checksum, and the Tsinghua archives matched their published sizes. The wearable dataset's readme labels the first electrode type wet, but its impedance file (262 kΩ against 20 kΩ) and the accuracies both show that the first is dry, so the analysis treats it as dry. The eldBETA paper gives ages of 52 to 81; its files and participant table say 51.</p>
+<p>The cap datasets were cut to the sites a headband can reach and re-referenced the way a headband would be, to linked mastoids or the forehead. The benchmark runs causal filters. The published BETA epochs had already received a zero-phase bandpass filter from the dataset authors. The decoders are CCA, FBCCA with the Chen 2015 filter bank and weights, TRCA, ensemble TRCA and TDCA, scored at 1, 1.5 and 2 s windows. Calibration levels are none (FBCCA), three looks per target (36 looks of 2 s plus cues, about two minutes) and nine (108, about five minutes), with training and test blocks kept apart. Training TDCA on only the first three blocks and testing on the seven after them, the order a real calibration takes, gave 58% on eight dry channels at 1 s, the same as the main analysis.</p>
+<p>The site search covers all 70 four-site subsets of the headband's eight sites, with sets chosen on half the people and scored on the other half. For abstaining, the decoder holds back when the margin between its top two scores falls below a threshold set on one half of the people and tested on the other. Intervals are 95% bootstrap intervals over people, not corrected for multiple comparisons. ITR uses the Wolpaw formula with the full time per selection, including gaze shift, averaged over each person's rate. The offline analysis runs in Python with NumPy and SciPy, and its CCA agrees with the JavaScript live decoder to six decimal places.</p>
+<p>The published wearable-dataset analysis filtered offline. With that same offline filtering, CCA and FBCCA here came within 1.3 points of the paper at 1 s. With the causal filtering used for every result in this report, CCA and FBCCA came 1 to 5 points below the paper (dry FBCCA 48% against 53%, gel 70% against 73%), and filter-bank TRCA came 4 (gel) to 14 (dry) points below it. TDCA, which the conclusions lean on, scored above all five of the paper's figures it was compared with (its CCA, FBCCA and filter-bank TRCA at 1 or 2 s), even with causal filtering. On eldBETA the same code came within half a point of the four published figures checked, with either kind of filtering (TDCA at 1 s: 92.4% offline and 92.0% causal, against 92.5% published).</p>
+</details>
+<h2 id="references">References</h2>
+<h3 id="market-and-related-work">Market and related work</h3>
+<ul>
+<li>Rutgers News, ChatBCI-Assist, 2026-11-20. <a href="https://www.rutgers.edu/news/how-rutgers-engineers-made-noninvasive-brain-computer-communication-system">rutgers.edu</a></li>
+<li>Hong, Rao, Wang, Najafizadeh. <em>IEEE TBME</em> 73(8):2876, 2026. <a href="https://doi.org/10.1109/TBME.2026.3693965">doi:10.1109/TBME.2026.3693965</a></li>
+<li>Apple, <a href="https://developer.apple.com/documentation/accessibility/brain-computer-interface-hid-reference-for-connecting-to-apple-platforms">BCI HID reference</a>; <a href="https://www.apple.com/newsroom/2025/05/apple-unveils-powerful-accessibility-features-coming-later-this-year/">Newsroom</a>, 2025-05-13</li>
+<li>g.tec, <a href="https://www.gtec.at/product/unicorn-hybrid-black/">Unicorn Hybrid Black</a></li>
+<li>Scheppink et al. 2026, c-VEP vs SSVEP. <a href="https://arxiv.org/abs/2605.15801">arXiv:2605.15801</a></li>
+<li>MindChat, SSVEP with GPT-4o. <a href="https://arxiv.org/abs/2507.21435">arXiv:2507.21435</a></li>
+<li>Georgia Tech microneedle BCI, 2025-04-07. <a href="https://news.research.gatech.edu/2025/04/07/new-wearable-brain-computer-interface">news</a>; <a href="https://doi.org/10.1073/pnas.2419304122">doi:10.1073/pnas.2419304122</a></li>
+</ul>
+<h3 id="decoding-and-datasets">Decoding and datasets</h3>
+<ul>
+<li>Lin et al. 2006, CCA. <a href="https://doi.org/10.1109/TBME.2006.886577">doi:10.1109/TBME.2006.886577</a></li>
+<li>Chen et al. 2015, FBCCA. <a href="https://doi.org/10.1088/1741-2560/12/4/046008">doi:10.1088/1741-2560/12/4/046008</a></li>
+<li>Chen et al. 2015, high-speed speller, <em>PNAS</em>. <a href="https://doi.org/10.1073/pnas.1508080112">doi:10.1073/pnas.1508080112</a></li>
+<li>Nakanishi et al. 2018, TRCA. <a href="https://doi.org/10.1109/TBME.2017.2694818">doi:10.1109/TBME.2017.2694818</a></li>
+<li>Liu et al. 2021, TDCA. <a href="https://doi.org/10.1109/TNSRE.2021.3114340">doi:10.1109/TNSRE.2021.3114340</a></li>
+<li>Zhu et al. 2021, wearable wet/dry dataset. <a href="https://doi.org/10.3390/s21041256">doi:10.3390/s21041256</a>; data <a href="https://doi.org/10.6084/m9.figshare.13560281">figshare</a> (CC BY 4.0)</li>
+<li>Xing et al. 2018, dry headband. <a href="https://doi.org/10.1038/s41598-018-32283-8">doi:10.1038/s41598-018-32283-8</a></li>
+<li>Oikonomou 2022, adaptive TRCA for scarce calibration data, with nine- and three-channel results. <a href="https://doi.org/10.3390/s22207715">doi:10.3390/s22207715</a></li>
+<li>Wang YT et al. 2017, hairless sites. <a href="https://doi.org/10.1109/TNSRE.2016.2573819">doi:10.1109/TNSRE.2016.2573819</a></li>
+<li>Chan et al. 2018, few channels. <a href="https://doi.org/10.1109/EMBC.2018.8512662">doi:10.1109/EMBC.2018.8512662</a></li>
+<li>Wang Y et al. 2017, Tsinghua Benchmark. <a href="https://doi.org/10.1109/TNSRE.2016.2627556">doi:10.1109/TNSRE.2016.2627556</a>; Liu et al. 2020, BETA. <a href="https://doi.org/10.3389/fnins.2020.00627">doi:10.3389/fnins.2020.00627</a>. Both from the <a href="https://bci.med.tsinghua.edu.cn/download.html">Tsinghua BCI download page</a>.</li>
+<li>Liu B et al. 2022, eldBETA, 100 people aged 51 to 81. <a href="https://doi.org/10.1038/s41597-022-01372-9">doi:10.1038/s41597-022-01372-9</a>; data <a href="https://doi.org/10.6084/m9.figshare.18032669">figshare</a> (CC BY 4.0). Older against younger users: Volosyak et al. 2017, <a href="https://doi.org/10.1016/j.neucom.2016.08.121">doi:10.1016/j.neucom.2016.08.121</a>; Zhang X et al. 2022, <a href="https://doi.org/10.3389/fnagi.2022.1004188">doi:10.3389/fnagi.2022.1004188</a>. Number of flickers on screen: Wang L et al. 2020, <a href="https://doi.org/10.3390/brainsci10090616">doi:10.3390/brainsci10090616</a></li>
+<li>Code: <a href="https://github.com/NeuroTechX/moabb">MOABB</a>, <a href="https://github.com/brainflow-dev/brainflow">BrainFlow</a>, <a href="https://github.com/TBC-TJU/MetaBCI">MetaBCI</a>, <a href="https://github.com/nbara/python-meegkit">meegkit</a>, <a href="https://github.com/thijor/pyntbci">PyntBCI</a>, <a href="https://github.com/timeflux/timeflux">Timeflux</a>, <a href="https://github.com/mnakanishi/TRCA-SSVEP">TRCA-SSVEP</a></li>
+</ul>
+<h3 id="people-clinic-and-safety">People, clinic and safety</h3>
+<ul>
+<li>Huggins, Wren, Gruis 2011. <a href="https://doi.org/10.3109/17482968.2011.572978">doi:10.3109/17482968.2011.572978</a>; Huggins et al. 2015. <a href="https://doi.org/10.1016/j.apmr.2014.05.028">doi:10.1016/j.apmr.2014.05.028</a></li>
+<li>Wolpaw et al. 2018, home BCI. <a href="https://doi.org/10.1212/WNL.0000000000005812">doi:10.1212/WNL.0000000000005812</a></li>
+<li>Peters et al. 2020, SSVEP in late-stage ALS. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7715037/">PMC7715037</a></li>
+<li>Combaz et al. 2013, <a href="https://doi.org/10.1371/journal.pone.0073691">doi:10.1371/journal.pone.0073691</a>; Lesenfants et al. 2014, <a href="https://doi.org/10.1088/1741-2560/11/3/035002">doi:10.1088/1741-2560/11/3/035002</a>; Pasqualotto et al. 2015, <a href="https://doi.org/10.1177/1545968315575611">doi:10.1177/1545968315575611</a>; Branco et al. 2021, <a href="https://doi.org/10.1177/1545968321989331">doi:10.1177/1545968321989331</a>; Stawicki et al. 2017, eye tracking against SSVEP and a hybrid, <a href="https://doi.org/10.3390/brainsci7040035">doi:10.3390/brainsci7040035</a></li>
+<li>Fisher et al. 2005, <a href="https://doi.org/10.1111/j.1528-1167.2005.31405.x">doi:10.1111/j.1528-1167.2005.31405.x</a>; Harding et al. 2005, <a href="https://doi.org/10.1111/j.1528-1167.2005.31305.x">doi:10.1111/j.1528-1167.2005.31305.x</a>; Fisher et al. 2022, <a href="https://doi.org/10.1111/epi.17175">doi:10.1111/epi.17175</a></li>
+<li><a href="https://www.itu.int/rec/R-REC-BT.1702/en">ITU-R BT.1702</a>; <a href="https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html">WCAG 2.2, 2.3.1</a></li>
+<li>Ladouce et al. 2022, <a href="https://doi.org/10.1038/s41598-022-12733-0">doi:10.1038/s41598-022-12733-0</a>; Chang et al. 2014, <a href="https://doi.org/10.1016/j.clinph.2013.11.016">doi:10.1016/j.clinph.2013.11.016</a>; Ming et al. 2023, <a href="https://doi.org/10.1088/1741-2552/acb50e">doi:10.1088/1741-2552/acb50e</a>; Azadi Moghadam and Maleki 2023, <a href="https://doi.org/10.3389/fnhum.2023.1248474">doi:10.3389/fnhum.2023.1248474</a>; Dehais et al. 2024, textured burst codes on dry electrodes, <a href="https://doi.org/10.1088/1741-2552/ad8ef7">doi:10.1088/1741-2552/ad8ef7</a>; Cabrera Castillos et al. 2023, <a href="https://doi.org/10.1016/j.neuroimage.2023.120446">doi:10.1016/j.neuroimage.2023.120446</a></li>
+</ul>
+<h3 id="hardware-regulation-patents">Hardware, regulation, patents</h3>
+<ul>
+<li>TI <a href="https://www.ti.com/product/ADS1299">ADS1299</a>; Abu Haila et al. 2025, display timing, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11875038/">PMC11875038</a>; Xie et al. 2016, LED against LCD stimuli, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5156793/">PMC5156793</a>; Apple <a href="https://developer.apple.com/library/archive/qa/qa1931/_index.html">QA1931</a> (BLE connection intervals); Camilleri et al. 2020, browser stimulus timing, <a href="https://doi.org/10.5220/0010159400740083">doi:10.5220/0010159400740083</a></li>
+<li><a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-890/subpart-D/section-890.3710">21 CFR 890.3710</a>; FDA De Novo DEN200046 (IpsiHand, 2021); CMS <a href="https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33739">LCD L33739</a> and <a href="https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleid=52469">article A52469</a>; MDCG 2019-11 Rev.1</li>
+<li><a href="https://patents.google.com/patent/US11445972B2/en">US 11,445,972</a>, <a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12667298">US 12,667,298</a></li>
+<li>Flicker labels on web controls: <a href="https://github.com/brainsatplay/accessify">Accessify</a> (archived)</li>
+</ul>
+<hr>
+<p>© 2026 Luke Steuber. Built from public sources.</p>
+</main></body></html>

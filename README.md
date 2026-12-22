@@ -16,12 +16,14 @@ Click a target or press 1–4 to simulate attention. Each choice passes through 
 
 ## Evidence and limitations
 
+[Xing and colleagues](https://doi.org/10.1038/s41598-018-32283-8) tested a screen and a dry EEG headband with 11 people. After calibration, participants selected among 12 targets with 93.2% mean accuracy using one-second EEG windows. The [Rutgers ChatBCI-Assist project](research/A-landscape.md) explored a related communication task using an EEG cap. Its speller detects a brief P300 response when a row or column lights up. SSVEP selection instead looks for the repeating rhythm of a target.
+
 | Analysis | Result | Interpretation |
 | --- | --- | --- |
-| [Headband benchmark](bench/results/real-eeg-benchmark.md) | On a 12-target task with 102 participants and one-second windows, calibrated TDCA averaged about 73% correct with eight dry contacts and 92% with gel. | Both conditions used recordings from the same participants. Calibration and testing occurred in one session. |
+| [Headband benchmark](bench/results/real-eeg-benchmark.md) | On a 12-target task with 102 participants and one-second windows, the calibrated TDCA decoder averaged 73.5% correct with eight dry contacts and 92.2% with gel. | Both conditions used recordings from the same participants. Calibration and testing occurred in one session. |
 | [Four-choice replay](evaluation/README.md) | The simulator’s decoder selected correctly on 372 of 600 intended trials, made five errors and abstained 223 times. | A separate recording set supplied three channels from ten participants. Correct selections ranged from 3 to 60 out of 60 per person. |
 
-The main benchmark covers 307 participants across four public datasets. The four-choice replay uses a different task, frequency set and decision rule. Neither analysis measures sustained home use. The physical headband and display timing still need bench and participant evaluation.
+The main benchmark covers 307 participants across four public datasets. The four-choice replay uses a different task, frequency set and decision rule. It also triggered 87 commands in 1,200 trials where participants attended to a different flashing target. Measuring accidental commands during ordinary computer use will require continuous recordings with periods of inactivity. The proposed headband and display timing still need bench and participant evaluation.
 
 ## Repository guide
 

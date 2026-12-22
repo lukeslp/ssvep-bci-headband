@@ -137,7 +137,7 @@ int main(void) {
       for (int k = 0; k < pk[p].n; k++) {
         uint32_t idx = pk[p].first + (uint32_t)k;
         uint32_t want = 0;
-        for (int r = 0; r < 5; r++) want += pattern(5ull * idx + (uint64_t)r);
+        for (uint64_t r = 0; r < 5; r++) want += pattern(UINT64_C(5) * idx + r);
         CHECK(pk[p].s[k] == want, "sample %u: %u != %u", idx, pk[p].s[k], want);
         checked++;
       }

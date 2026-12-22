@@ -6,7 +6,7 @@ Can someone use a monitor and an EEG headband to select a phrase, spell a word, 
 
 The proposed design uses eight posterior contacts, a short calibration, and a preview before committing an action. Open questions include how well dry electrodes work after refitting the band, how often a glance causes an unintended action, and how consistently a person can communicate across days.
 
-[Read the design report](report/ssvep-report.md) · [View the slides](docs/presentation.pdf) · [Read the short research brief](docs/research.pdf)
+[Read the interactive report](https://dr.eamer.dev/reports/ssvep/) · [Markdown version](report/ssvep-report.md) · [View the slides](docs/presentation.pdf) · [Read the short research brief](docs/research.pdf)
 
 ## Try the simulator
 

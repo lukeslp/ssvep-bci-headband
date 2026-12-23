@@ -2,8 +2,20 @@
 
 Reference pieces for a screen-and-headband SSVEP interface, written in plain JavaScript with no dependencies so the same files run in Node for testing and in a browser or Web Worker in the live system.
 
+## Try the selection API
+
+From the repository root, run `node kit/examples/controls.js`. It uses simulated control IDs and produces no visual stimulus. In your own app, import [createChoices](src/choices.js) and retain the round with the input that produced it.
+
+1. Call `begin(revision, controls)` with a nonnegative integer and unique string IDs and labels. This freezes a snapshot and supersedes the previous round.
+2. Increment the revision when a control changes meaning. Call `cancel()` on pause or loss of focus.
+3. Call `propose(round, currentRevision, id)` with the original round and the live revision. It returns a control at most once. Unknown IDs, abstentions, stale rounds and canceled selections return `null`.
+4. Recheck the app state before executing an action. The host owns preview, confirmation and output.
+
+The control API can be tested independently of the decoder. The complete device SDK, native bindings and optical validation are still proposed work.
+
 | File | What it does |
 | --- | --- |
+| `src/choices.js` | Selection snapshots, cancellation and stale input rejection. |
 | `src/decoder.js` | Training-free decoding: CCA and filter-bank CCA (FBCCA, Chen et al. 2015 defaults), zero-phase Butterworth filters and line-noise notches, a `history` option, `StreamingFilterBank` (causal filters with running state for a live stream, and `reset()` after a gap) with `fbccaScoresFiltered`, a best-to-runner-up margin rule, and the Wolpaw ITR formula. |
 | `src/stimulus.js` | Joint frequency-phase plans (JFPM), sampled sinusoidal luminance for any frequency below half the refresh rate, and a plan checker that flags octave overlap, crowded frequencies and the 15 to 25 Hz photosensitive band. |
 | `src/hints.js` | Flicker-hint layout: give real on-screen controls flicker codes so that neighbors get distant frequencies, and split into a group stage when there are more controls than codes. |

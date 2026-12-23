@@ -1,34 +1,32 @@
 # SSVEP BCI Headband
 
-**When eye tracking fails, could an EEG headband help someone spell a message?**
+**An eight-channel EEG headband and a software development kit for adding hands-free selection to existing applications.**
 
-[Read the full design study](report/ssvep-report.md) · [Interactive report and calculator](https://dr.eamer.dev/reports/ssvep/) · [Research brief (PDF)](docs/research.pdf) · [Slides (PDF)](docs/presentation.pdf)
+[Hardware design](report/ssvep-report.md#hardware) · [Developer kit](kit/README.md) · [Full design study](report/ssvep-report.md) · [Interactive report](https://dr.eamer.dev/reports/ssvep/)
 
-Imagine typing “I’d like some wat” and looking up at **water**. You might want to finish the word. You might also be checking what the other suggestions say. A communication device needs to leave room for both.
+A music player already knows how to pause a track. What would it take to select Pause by looking at it? The player supplies the controls. The headband measures the brain’s response to a visual rhythm. The software proposes a control, and the player decides whether the choice is still valid.
 
-![Static twelve-target speller showing “I'd like some wat” with water selected. Predictions sit above grouped letters, Space, Undo and Speak.](docs/figures/speller.png)
+![Proposed signal path from the screen through visual response, EEG headband, amplifier, decoder and selection logic back to the host. A photodiode checks display timing.](docs/figures/chain.png)
 
-*The proposed communication screen. Selecting “water” completes the word. Speaking the message is a separate choice. All illustrations on this page are static.*
+**What exists today.** The repository contains a [JavaScript reference kit](kit/README.md), [display timing tools](rig/README.md) and an [analysis of public EEG recordings](bench/results/real-eeg-benchmark.md) from 307 people across four datasets. The headband is a design proposal. Physical timing measurements, cross-day testing and a production SDK are still ahead.
 
-This is a design study for a wearable brain–computer interface (BCI) for augmentative and alternative communication (AAC). It brings together a literature review, an analysis of public EEG recordings from **307 people across four datasets**, and a proposed design for typing, speech and computer control. The physical headband and the full communication workflow have yet to be tested.
+## How an app uses a selection
 
-## Why another way to spell?
+The app registers stable IDs, labels and positions. The kit can group nearby controls, assign target codes and hold the mapping steady during a selection. A stale result must never activate a different control after the screen changes.
 
-In a [study of 32 people](https://doi.org/10.3390/brainsci7040035), seven couldn’t spell reliably with an eye tracker and eight couldn’t spell reliably with a visual BCI. **Only one person struggled with both.** Among the 18 who could use every system, the eye tracker was faster, averaging 19 characters per minute against nine with the BCI.
+```sh
+node kit/examples/controls.js
+```
 
-Six of the seven people who struggled with the eye tracker could use the BCI in that experiment. The proposed headband also relies on gaze. Instead of following the eyes with a camera, it would measure the brain’s electrical response to the screen.
+The [example](kit/examples/controls.js) simulates a media player changing tracks while a selection is pending. It needs no dependencies, hardware or flashing display. The [SDK design](report/ssvep-report.md#the-sdk-and-the-host-application) describes the remaining work between a simulated choice and a live input device.
 
-## How a screen choice shows up in EEG
+## How the headband detects a target
 
-Each target changes brightness at a different rate. When someone looks at a target, electrical activity over the back of the head follows that rhythm. This response is called a **steady-state visual evoked potential**, or SSVEP.
+Each target changes brightness at a different rate. Electrical activity over the visual cortex can follow that rhythm. This response is called a **steady-state visual evoked potential** (SSVEP).
 
-![Illustrated EEG spectrum with a narrow peak at 12 Hz and smaller peaks at 24 and 36 Hz above the background rhythm.](docs/figures/spectrum.png)
+![Illustrative EEG spectrum with peaks at 12, 24 and 36 Hz.](docs/figures/spectrum.png)
 
-*An illustrative spectrum for a 12 Hz target. The decoder can use the peaks at twice and three times the target frequency as additional evidence.*
-
-In the speller above, “water” is assigned 10.25 Hz and “watching” 13.75 Hz. The decoder compares those rhythms with the electroencephalogram (EEG) recorded by the headband. If the leading scores are too close, it can wait. When a choice is clear enough to preview, the flicker stops so the person can read the result and cancel a mistake. The message bar stays still throughout.
-
-That pause matters because **attention alone can’t establish intent**. The [interaction design](report/ssvep-report.md#interaction-design) separates waking the system, making a choice and confirming a consequential action. Predictions can save keystrokes, but the person can always spell an unusual word or name.
+For a 12 Hz target, the decoder can also look for peaks at 24 and 36 Hz. A close contest between targets can lead to no selection. Even a strong signal cannot establish whether a person intended to act, so the host can offer preview, confirmation and cancellation.
 
 ## What the recordings changed
 
@@ -60,9 +58,9 @@ Which four channels we kept also mattered. With four dry channels, one-second wi
 
 A decoder can improve its accuracy by staying silent on difficult trials. With eight dry channels, a confidence threshold tuned on one group held at 95% accuracy on accepted choices in the other group. But the median participant got a decision on just 56% of attempts. For 19 of 102 people, fewer than one in four attempts cleared the threshold.
 
-For someone trying to finish a sentence, waiting and repeating a choice cost time too. The [interactive calculator](https://dr.eamer.dev/reports/ssvep/#calc) lets you vary accuracy, the number of targets, time per choice and time to shift gaze. Its typing speeds are estimates. The [methods and limitations](report/ssvep-report.md#methods-and-limitations) explain what the recordings can establish.
+Repeated attempts cost time even if the accepted choices are accurate. The [methods and limitations](report/ssvep-report.md#methods-and-limitations) explain which outcomes the recordings can establish.
 
-## From a speller to a computer
+## Reaching existing desktop controls
 
 A mail window might contain dozens of small controls. The same set of visual rhythms could serve them all by splitting a choice into two steps.
 
@@ -80,6 +78,8 @@ The proposed software would get the names and actions of controls from the opera
 
 ## Read further
 
+[Research brief (PDF)](docs/research.pdf) · [Four-choice experiment slides (PDF)](docs/presentation.pdf)
+
 The [full report](report/ssvep-report.md) includes the [hardware design](report/ssvep-report.md#hardware), [decoder roadmap](report/ssvep-report.md#decoder-roadmap), [related work](report/ssvep-report.md#related-work-and-market) and [references](report/ssvep-report.md#references). The [research notes](research/) go deeper into the source studies, hardware options and access methods.
 
 For an offline copy with all figures and the calculator, [download the repository](https://github.com/lukeslp/ssvep-bci-headband/archive/refs/heads/main.zip), extract it and open **offline/report.html** in a browser.
@@ -90,7 +90,7 @@ For an offline copy with all figures and the calculator, [download the repositor
 | --- | --- |
 | [report](report/ssvep-report.md) | Experimental design, access tasks, display and safety considerations, evaluation criteria and references |
 | [research](research/) | Literature notes on visual BCIs, decoding, hardware, clinical access and platform integration |
-| [kit](kit/README.md) | JavaScript decoder, streaming filter bank, frequency planning and target layout |
+| [kit](kit/README.md) | Selection API, JavaScript decoder, streaming filter bank, frequency planning and target layout |
 | [bench](bench/README.md) | Python methods, dataset instructions and aggregate EEG results |
 | [rig](rig/README.md) | Photodiode timing rig, firmware, display tests and simulation. The optical test page can produce flicker. |
 | [web](web/) and [offline](offline/) | Editable and standalone versions of the four-choice simulator and presentation |

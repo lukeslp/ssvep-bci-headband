@@ -1,35 +1,33 @@
 # SSVEP BCI Headband
 
-**A design study in communication and computer access**
+**Hardware and software for screen-based selection**
 
 Luke Steuber · December 2026
 
 ## Summary
 
-A person reading a communication board looks at “I need water.” How can the computer tell whether they want to say it or are still reading? An EEG headband could identify the target by measuring the brain’s response to its flicker. That response, a steady-state visual evoked potential (SSVEP), reveals attention. The person still needs control over whether the device speaks.
+Can a wearable EEG headband give a person reliable control of an ordinary application? A target that changes brightness at a steady rate can produce a measurable response over the visual cortex. This steady-state visual evoked potential (SSVEP) can help identify which target someone is looking at. Looking alone does not establish intent.
 
-This design starts with people who can direct their gaze but have trouble using a camera eye tracker. The first application is a twelve-target speller for augmentative and alternative communication (AAC). Computer control and a custom headband come later, if the communication screen proves useful.
+The proposed system pairs an eight-channel [headband](#hardware) with a [software development kit](#the-sdk-and-the-host-application) (SDK). An application supplies its controls. The input system returns a proposed selection or abstains. A media player, a desktop utility and an augmentative and alternative communication (AAC) board can all use that same interface.
 
 **The central tradeoff is setup time versus reliable access.** In a [public headband dataset](#what-the-public-recordings-show), 47 of 102 people reached 90% accuracy with eight dry contacts, compared with 83 of the same people using gel. Both results used 1.5-second windows and about five minutes of calibration within one session. The proposed pilot asks whether someone else can fit the band in under ten minutes and whether it still works the next day.
 
-**Current status.** The analysis covers 307 people across four public datasets. The display timing software has passed simulated tests. The physical display timing, headband and communication workflow remain untested. The figures here use static targets.
+**Current status.** The analysis covers 307 people across four public datasets. The display timing software has passed simulated tests. The physical display timing, headband and end-to-end device integration remain untested. The figures here use static targets.
 
 ## Contents
 
 - **Product** · [Design rationale](#design-rationale) · [Who it’s for](#who-its-for) · [How SSVEP works](#how-ssvep-works) · [The product](#the-product) · [Interaction design](#interaction-design) · [Safety](#safety)
 - **Research** · [Expected performance](#how-well-it-should-work) · [Public recordings](#what-the-public-recordings-show) · [Methods and limitations](#methods-and-limitations) · [References](#references)
-- **Engineering** · [Hardware](#hardware) · [Software](#software) · [Development plan](#development-plan) · [Open risks](#open-risks)
+- **Engineering** · [SDK](#the-sdk-and-the-host-application) · [Hardware](#hardware) · [Software](#software) · [Development plan](#development-plan) · [Open risks](#open-risks)
 - **Context** · [Related work and market](#related-work-and-market) · [Regulation and reimbursement](#regulation-and-reimbursement)
 
 ## Design rationale
 
 Steady-state visual evoked potentials (SSVEP) are a strong, fast EEG signal for picking one item out of several. Each target on a screen flickers at its own rate, and the visual cortex follows the rate of the one the person is looking at. Lab spellers with gel caps have passed 300 bits per minute. Getting it to work at home is harder. A caregiver has to be able to put the band on in a few minutes, and its dry contacts have to read through hair. The interface also can't act every time someone's eyes land on a target. Those two problems, signal through hair and telling a choice from a glance, are harder than the decoding.
 
-In use, the person sees twelve keys on a screen, each flickering at its own rate: letter groups, predicted words, Space, Undo and Speak. They look at the one they want, the flicker stops, and the choice is shown before it runs. Nothing flickers while they're reading or talking.
+Consider a media player with Play, Pause and Next. A person arms selection, looks at Next and sees a preview. A track change during selection could make the requested action stale. The player knows when that happens. The decoder only knows how strongly the signal favors each target.
 
-It's meant for people who can still aim their eyes but whose camera eye tracking fails, which happens with drooping eyelids, impaired eye movement, involuntary head movement or bright rooms. In one comparison of 32 people, 7 couldn't spell reliably with an eye tracker and 8 couldn't with SSVEP, but only one failed with both. The proposed design prioritizes augmentative and alternative communication (AAC), with two to five minutes of calibration and a mode that needs none for the first session, followed by desktop control.
-
-The proposed hardware is a soft band with eight dry contacts over the back of the head, and the software is one application that runs entirely on the person's computer. Besides the speller, targets can appear as small flickering badges beside the controls of other applications, or on an LED switch bar for phones and tablets. Flicker can trigger seizures in photosensitive people, so the software caps how much of the screen flickers and for how long, and a switch-scanning mode with no flicker is always available.
+This division also lets a person keep a familiar communication board or switch interface. The board owns the vocabulary and output. The headband provides an additional way to select an existing control. The design still requires sufficient vision and gaze control to attend to a target.
 
 In public recordings of 102 first-time users of an eight-channel headband, dry contacts reached 73% accuracy on 12 targets with 1 s windows after about five minutes of calibration, roughly 60 bits per minute once gaze shifts are counted. With gel, the same people reached 92%, about 90 bits per minute. With a grouped speller and prediction, that comes to roughly 9 corrected characters a minute on dry contacts and 16 with gel, by the calculator further down. People with ALS have said 15 to 19 letters a minute would satisfy most of them.
 
@@ -63,7 +61,7 @@ Huggins et al. 2011 asked 61 people with ALS what a BCI would have to do, and la
 | Speed | 15 to 19 letters a minute would satisfy 72% (Huggins 2011) | At least 15 corrected characters a minute with prediction |
 | False activations | No more than one false exit from standby every two to four hours (Huggins 2011) | No more than one false committed action in 6 hours of mixed use, then one in 12 |
 | Setup | A median acceptable setup of 21 to 30 minutes for people with ALS (Huggins 2011); 10 to 20 minutes, with dry electrodes preferred, for people with spinal cord injury (Huggins 2015); about 30 minutes of caregiver setup and cleanup per session in the largest home BCI study (Wolpaw et al. 2018) | Under 10 minutes, by a caregiver who didn't design the band |
-| Priorities | Emergency communication first (Huggins 2015); appearance last (Huggins 2011) | Communication before computer control, with urgent phrases one selection away |
+| Priorities | Emergency communication first (Huggins 2015); appearance last (Huggins 2011) | Measure access to urgent controls in AAC hosts |
 | Lasting use | In Wolpaw et al. 2018, a home study of a P300 system, 7 of the 8 people still enrolled at the end chose to keep it | Voluntary daily use as the clinical study's main outcome |
 
 ### Who it isn't for
@@ -91,15 +89,14 @@ Frequency coding gives each target its own rate, usually 8 to 15 Hz. Joint frequ
 
 ## The product
 
-There are three parts: a headband, one application on the person's computer, and the targets they look at.
+The design has two deliverables. The hardware measures and timestamps the signal. The SDK lets other applications turn that signal into a proposed control selection.
 
 The headband is a soft band with eight dry contacts over the back of the head, centered on POz, with reference and bias on the forehead. For people whose skin or hair defeats dry contacts, a semi-dry insert of saline felt goes in instead. The band runs on its battery while it's worn, sends samples over Bluetooth Low Energy, and keeps clear of where a wheelchair headrest sits.
 
-The application reads the headband, draws the targets, decodes the EEG and turns a decision into speech, text or an operating-system action. EEG, messages and the prediction model never leave the computer. That protects privacy, and it means the system keeps working without a network.
+An application can expose controls directly, use an operating-system overlay or receive switch input.
 
-Targets can appear in three places:
+- **Direct integration.** The host supplies stable identifiers, accessible labels and positions. A full-screen test application gives the timing rig a controlled reference before testing other display paths.
 
-- **A communication screen.** A full-screen application with a twelve-target speller, phrases and settings. The system controls it end to end, so it has the best timing and is the easiest to make safe. It comes first.
 - **Flicker hints.** A transparent, always-on-top layer puts small flickering badges beside real controls in other applications, found through the operating system's accessibility tree. It reaches the most on a desktop computer, and its timing is the hardest, because the compositor sits between the application and the screen.
 - **An LED switch bar.** Two to four LEDs driven at exact frequencies by a microcontroller. The decoder reports the one the person is looking at as a switch press, so the bar works with phones, tablets and anything else that takes switches, including Apple devices through the BCI HID profile. LED timing is exact and the flickering area is tiny.
 
@@ -123,17 +120,11 @@ The public recordings put numbers on "not sure." With eight dry channels and TDC
 
 The number that matters is false committed actions per hour, counted in sessions that mix real use with reading, conversation and video. People with ALS asked for no more than one false exit from standby every two to four hours (Huggins et al. 2011). Showing that with 95% confidence takes 6 to 12 event-free hours of mixed use, because zero events in T hours bounds the rate at about 3/T, and showing one in ten hours takes 30. For comparison, a self-paced SSVEP study reported about 0.6 false alarms per minute at rest, which is 36 an hour. Only the interaction layer can close a gap of roughly a hundredfold. A confidence gate on its own can't: in synthetic tests, a gate tuned to reject 99% of epochs where no target was being looked at let through only 39.6% of real selections.
 
-### The speller comes first
+### A twelve-target example
 
-The first application is a dedicated communication screen, not general computer control. Twelve targets is a good first size. It's enough to spell efficiently in two steps and few enough to keep accuracy up with dry contacts.
+The public wearable recordings use twelve targets. This static spelling grid shows one way an existing application could assign those targets. The host determines the layout, labels and resulting actions.
 
 <!--FIG-SPELLER-->
-
-Prediction starts with a local n-gram model trained on the person's own past messages. A small local language model gets added only if it measurably speeds things up. Predictions are always offered as choices, never taken as actions, and they never override weak EEG evidence. There's always a way to spell unusual words and names. This is where speech-language pathology does better than a generic speller: vocabulary organization, core words, message banking, and phrase-level output for the moments when spelling is too slow.
-
-ChatBCI-Assist's semantic mode, where a model expands a few chosen words into a sentence the person approves, gave the biggest speed gain in its paper. It also shifts authorship toward the model. Here the expansion is always shown before it's used, editing it takes one step, and the person can turn it off.
-
-Stimulus bursts are short and the message bar never flickers, so the person can read what they've written between selections without setting anything off.
 
 ### Flicker hints for the whole computer
 
@@ -320,7 +311,18 @@ A published bench test of browser stimuli, which averaged a tachometer over minu
 
 <!--FIG-HEAD-->
 
-The application has five layers. Acquisition reads samples, checks contacts, timestamps them and detects gaps, using BrainFlow for off-the-shelf boards and Lab Streaming Layer to share streams between processes. Timing records when each frame actually lit up, from a photodiode patch in a screen corner on a spare EEG or auxiliary channel, because software timestamps only say when a frame was submitted. The decoder turns a window of EEG into a score for each target, or abstains, with filters running continuously over the stream. The interaction layer decides whether to act. Output speaks, types or acts through system speech, UI Automation, AXUIElement or AT-SPI, and HID switch reports, which reach existing apps and switch access without custom integrations.
+### The SDK and the host application
+
+The goal is to let developers add selection support without building an EEG pipeline. The [JavaScript reference kit](https://github.com/lukeslp/ssvep-bci-headband/tree/main/kit) contains pieces of that pipeline. It runs with synthetic signals and recorded data. A validated live hardware driver and native application bindings remain open work.
+
+| Boundary | What crosses it | What needs checking |
+|---|---|---|
+| Headband to acquisition | Ordered samples, channel identifiers, contact quality and timestamps | Detect gaps and reset the streaming filters after a discontinuity. |
+| Screen to decoder | Target codes, positions and frame timing | Compare submitted frames with light measured by a photodiode. |
+| Decoder to selection | Candidate scores or an abstention for the active round | Keep uncertain results from causing an action. |
+| Selection to host | A control ID and label tied to the original control set | Reject canceled rounds, changed layouts and duplicate input. Let the host confirm the action. |
+
+The host can use the same underlying actions for keyboard, touch and switch input. It needs no raw EEG to handle a choice. The [selection example](https://github.com/lukeslp/ssvep-bci-headband/blob/main/kit/examples/controls.js) exercises this boundary without driving a display or connecting hardware.
 
 ### Decoder roadmap
 
@@ -359,7 +361,7 @@ The phases run in the order that tests the riskiest assumptions first, while tes
 |---|---|---|---|
 | 0. Desk validation | 2 to 3 weeks | What does a headband lose, and does the display emit what it should? | Decoder analysis done; timing rig tested in simulation |
 | 1. Off-the-shelf pilot | 4 to 6 weeks | Which contacts reach 90% for most people, across days? | Not started |
-| 2. Communication screen | 6 to 8 weeks | Is it fast enough, and quiet enough when idle, for daily AAC? | Not started |
+| 2. SDK integration | 6 to 8 weeks | Can two apps share one input path and reject stale selections? | Reference selection code available |
 | 3. Computer control | 6 to 8 weeks | Can it run everyday tasks in real applications? | Not started |
 | 4. Custom headband | 8 to 12 weeks, overlapping | Can a purpose-built band match the pilot hardware? | Not started |
 | 5. Clinical study | Months, with partners | Do people who need it choose to use it? | Not started |
@@ -378,11 +380,11 @@ Screened adult volunteers try each option in the same session: a wet reference a
 
 **Pass condition.** With the chosen contacts and eight channels, at least 90% accuracy at 1.5 s or less on twelve targets for at least two thirds of volunteers, after five minutes of calibration or less, tested on a different day from the calibration; and setup in under 10 minutes by someone who didn't design the band. For scale, on public data within a single session, about five minutes of calibration brought 83 of 102 people to 90% at 1.5 s with gel and 47 with dry pins (85 and 54 at 2 s). If dry contacts fall short, test semi-dry contacts against the same threshold.
 
-### Phase 2: the communication screen (6 to 8 weeks)
+### Phase 2: SDK integration (6 to 8 weeks)
 
-The twelve-target speller with grouped letters, a local prediction model, phrases, Undo, Speak and Rest; the arm, choose, confirm state machine; and the stimulus budget enforced in code. Then long asynchronous sessions that mix communication with reading, conversation and video, counting false committed actions per hour, missed intended selections and corrected characters per minute.
+Exercise the same selection API in a full-screen test application and an independent host. Replay a known sequence of controls, including a layout change, cancellation, repeated input and an acquisition gap. Measure end-to-end latency and distinguish correct choices, errors and abstentions.
 
-**Pass condition.** At least 15 corrected characters per minute with prediction, the low end of what people with ALS said would satisfy them, and no more than one false committed action in 6 hours of mixed use, on the way to one in 12.
+**Pass condition.** The same input trace yields the expected control IDs in both hosts. Every canceled, stale or duplicate result is rejected. Separately, the proposed mixed-use target is at most one unintended committed action in six hours. Scripted replay cannot establish that rate.
 
 ### Phase 3: computer control (6 to 8 weeks)
 
@@ -406,7 +408,7 @@ An ethics-approved study with a clinical partner, for adults with ALS or other c
 
 - Dry contacts in a band can't reach 80% at 2 s for most volunteers after two rounds of electrode changes: switch to semi-dry contacts or a light cap and accept the setup cost.
 - False actions stay above one per hour even with arming and preview: require a residual switch for arming.
-- The timing rig shows that the overlay path drops frames under normal load: fall back to the full-screen communication app and the LED bar.
+- The timing rig shows that the overlay path drops frames under normal load: fall back to the full-screen host and the LED bar.
 - A freedom-to-operate review finds a blocking patent: redesign that part before going further.
 
 ## Open risks
@@ -445,7 +447,7 @@ Language models are moving into spellers. Besides ChatBCI-Assist, MindChat (Zhej
 
 ### Where this fits
 
-A proposed local AAC system would combine editable language predictions, configurable targets, caregiver setup and access to alternative inputs. A practical comparison should measure successful communication, fatigue and voluntary use across days.
+The proposed hardware and SDK could serve several kinds of host application. A practical comparison should measure task completion, fatigue, setup time and voluntary use across days for each application separately.
 
 ### Patents
 
@@ -466,7 +468,7 @@ Medicare's speech-generating device policy (LCD L33739, article A52469) covers e
 
 In the European Union, MDR guidance probably puts an access device with no diagnostic claim in Class I. A claim to monitor brain state would raise the class.
 
-Coverage puts a speech-language pathologist at the center of the funding path, which is one more reason to build it AAC-first.
+These funding considerations apply specifically to communication applications.
 
 ## Methods and limitations
 

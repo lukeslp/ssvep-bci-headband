@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SSVEP BCI Headband · Experimental planning</title>
-<meta name="description" content="A design concept and development plan for an EEG headband that lets people type, speak and use a computer by looking at flickering targets (SSVEP), built first for AAC.">
+<title>SSVEP BCI Headband · Product design and engineering plan</title>
+<meta name="description" content="A proposed EEG headband for communication and computer control. Research from 307 participants informs the design, engineering tests and pilot criteria.">
 <style>
 /* A plain Markdown document: one column, system fonts, GitHub-like headings and tables. */
 :root {
@@ -107,44 +107,71 @@ svg .arrowhead-accent { fill: var(--accent); }
 .calc button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .calc .note { font-size: 0.85rem; color: var(--muted); }
 footer, main > p:last-child { color: var(--muted); font-size: 0.9em; }
+main { border-top: 4px solid var(--accent); padding-top: 1.3rem; overflow-wrap: anywhere; }
+h1 { font-size: clamp(1.85rem, 4vw, 2.65rem); letter-spacing: -0.035em; border: none; margin-bottom: 0; }
+h1 + p { font-size: 1.15rem; margin-bottom: 0.15rem; }
+h1 + p + p { color: var(--muted); font-size: 0.93rem; }
+h2 { margin-top: 2em; letter-spacing: -0.018em; }
+h2, h3, #calc { scroll-margin-top: 1rem; }
+#contents + ul { padding: 0; list-style: none; }
+#contents + ul li { border-bottom: 1px solid var(--rule); padding: 0.55rem 0; margin: 0; }
+#contents + ul strong { display: block; }
+@media screen and (max-width: 600px) {
+  #first-milestone-verify-the-display + p + .table-wrap { --second: "Work"; --third: "Evidence for review"; }
+  #how-the-components-work-together + p + .table-wrap { --second: "Proposed data"; --third: "Failure behavior to test"; }
+  :is(#first-milestone-verify-the-display, #how-the-components-work-together) + p + .table-wrap {
+    & thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    & table, & tbody, & tr, & td { display: block; }
+    & tr { border-top: 1px solid var(--rule); padding: 0.7rem 0; }
+    & td { border: 0; padding: 0.25rem 0; background: transparent; }
+    & td:first-child { font-size: 1.1rem; font-weight: 600; }
+    & td::before { display: block; color: var(--muted); font-weight: 600; font-size: 0.875rem; }
+    & td:nth-child(2)::before { content: var(--second); }
+    & td:nth-child(3)::before { content: var(--third); }
+  }
+}
+@media print {
+  :root { color-scheme: light; --bg: white; --ink: black; --surface: white; --muted: #333; --soft: #eee; --accent: #174563; --rule: #ccc; }
+  body { padding: 0; font-size: 10pt; }
+  h1, h2, h3 { break-after: avoid; }
+  #engineering-handoff, #development-plan, #references { break-before: page; }
+  figure, tr, .calc { break-inside: avoid; }
+  .table-wrap, figure .frame { overflow: visible; }
+  table { font-size: 8pt; }
+  th, td { padding: 3pt; overflow-wrap: anywhere; }
+  figure svg { min-width: 0; }
+}
 </style>
 
 </head><body><main>
 <h1 id="ssvep-bci-headband">SSVEP BCI Headband</h1>
-<p><strong>Experimental planning · December 2026</strong></p>
-<p>This report describes a proposed EEG headband for typing, speech output and computer control. The benchmark uses public recordings from 307 participants. The hardware, communication workflow and pilot criteria below are design proposals. The interactive figures on this page use static targets.</p>
-<h2 id="contents">Contents</h2>
-<ol>
-<li><a href="#summary">Summary</a></li>
-<li><a href="#who-its-for">Who it's for</a></li>
-<li><a href="#how-ssvep-works">How SSVEP works</a></li>
-<li><a href="#the-product">The product</a></li>
-<li><a href="#interaction-design">Interaction design</a></li>
-<li><a href="#safety">Safety</a></li>
-<li><a href="#how-well-it-should-work">How well it should work</a></li>
-<li><a href="#what-the-public-recordings-show">What the public recordings show</a></li>
-<li><a href="#hardware">Hardware</a></li>
-<li><a href="#software">Software</a></li>
-<li><a href="#development-plan">Development plan</a></li>
-<li><a href="#open-risks">Open risks</a></li>
-<li><a href="#related-work-and-market">Related work and market</a></li>
-<li><a href="#regulation-and-reimbursement">Regulation and reimbursement</a></li>
-<li><a href="#methods-and-limitations">Methods and limitations</a></li>
-<li><a href="#references">References</a></li>
-</ol>
+<p><strong>Product design, research findings and engineering plan</strong></p>
+<p>Luke Steuber · December 2026 · Experimental planning</p>
 <h2 id="summary">Summary</h2>
+<p>A person reading a communication board looks at “I need water.” How can the computer tell whether they want to say it or are still reading? An EEG headband could identify the target by measuring the brain’s response to its flicker. That response, a steady-state visual evoked potential (SSVEP), reveals attention. The person still needs control over whether the device speaks.</p>
+<p>This design starts with people who can direct their gaze but have trouble using a camera eye tracker. The first application is a twelve-target speller for augmentative and alternative communication (AAC). Computer control and a custom headband come later, if the communication screen proves useful.</p>
+<p><strong>The central tradeoff is setup time versus reliable access.</strong> In a <a href="#what-the-public-recordings-show">public headband dataset</a>, 47 of 102 people reached 90% accuracy with eight dry contacts, compared with 83 of the same people using gel. Both results used 1.5-second windows and about five minutes of calibration within one session. The proposed pilot asks whether someone else can fit the band in under ten minutes and whether it still works the next day.</p>
+<p><strong>Current status.</strong> The analysis covers 307 people across four public datasets. The display timing software has passed simulated tests. The next engineering decision depends on light measured from a physical display. The proposed hardware and communication workflow still need evaluation. The figures here use static targets.</p>
+<h2 id="contents">Contents</h2>
+<ul>
+<li><strong>Product</strong> · <a href="#design-rationale">Design rationale</a> · <a href="#who-its-for">Who it’s for</a> · <a href="#how-ssvep-works">How SSVEP works</a> · <a href="#the-product">The product</a> · <a href="#interaction-design">Interaction design</a> · <a href="#safety">Safety</a></li>
+<li><strong>Research</strong> · <a href="#how-well-it-should-work">Expected performance</a> · <a href="#what-the-public-recordings-show">Public recordings</a> · <a href="#methods-and-limitations">Methods and limitations</a> · <a href="#references">References</a></li>
+<li><strong>Engineering</strong> · <a href="#engineering-handoff">Handoff</a> · <a href="#hardware">Hardware</a> · <a href="#software">Software</a> · <a href="#development-plan">Development plan</a> · <a href="#open-risks">Open risks</a></li>
+<li><strong>Context</strong> · <a href="#related-work-and-market">Related work and market</a> · <a href="#regulation-and-reimbursement">Regulation and reimbursement</a></li>
+</ul>
+<h2 id="design-rationale">Design rationale</h2>
 <p>Steady-state visual evoked potentials (SSVEP) are a strong, fast EEG signal for picking one item out of several. Each target on a screen flickers at its own rate, and the visual cortex follows the rate of the one the person is looking at. Lab spellers with gel caps have passed 300 bits per minute. Getting it to work at home is harder. A caregiver has to be able to put the band on in a few minutes, and its dry contacts have to read through hair. The interface also can't act every time someone's eyes land on a target. Those two problems, signal through hair and telling a choice from a glance, are harder than the decoding.</p>
 <p>In use, the person sees twelve keys on a screen, each flickering at its own rate: letter groups, predicted words, Space, Undo and Speak. They look at the one they want, the flicker stops, and the choice is shown before it runs. Nothing flickers while they're reading or talking.</p>
 <p>It's meant for people who can still aim their eyes but whose camera eye tracking fails, which happens with drooping eyelids, impaired eye movement, involuntary head movement or bright rooms. In one comparison of 32 people, 7 couldn't spell reliably with an eye tracker and 8 couldn't with SSVEP, but only one failed with both. The proposed design prioritizes augmentative and alternative communication (AAC), with two to five minutes of calibration and a mode that needs none for the first session, followed by desktop control.</p>
-<p>The hardware is a soft band with eight dry contacts over the back of the head, and the software is one application that runs entirely on the person's computer. Besides the speller, targets can appear as small flickering badges beside the controls of other applications, or on an LED switch bar for phones and tablets. Flicker can trigger seizures in photosensitive people, so the software caps how much of the screen flickers and for how long, and a switch-scanning mode with no flicker is always available.</p>
+<p>The proposed hardware is a soft band with eight dry contacts over the back of the head, and the software is one application that runs entirely on the person's computer. Besides the speller, targets can appear as small flickering badges beside the controls of other applications, or on an LED switch bar for phones and tablets. Flicker can trigger seizures in photosensitive people, so the software caps how much of the screen flickers and for how long, and a switch-scanning mode with no flicker is always available.</p>
 <p>In public recordings of 102 first-time users of an eight-channel headband, dry contacts reached 73% accuracy on 12 targets with 1 s windows after about five minutes of calibration, roughly 60 bits per minute once gaze shifts are counted. With gel, the same people reached 92%, about 90 bits per minute. With a grouped speller and prediction, that comes to roughly 9 corrected characters a minute on dry contacts and 16 with gel, by the calculator further down. People with ALS have said 15 to 19 letters a minute would satisfy most of them.</p>
 <h3 id="main-design-decisions">Main design decisions</h3>
 <ul>
 <li>The band carries eight contacts, centered on a point at the back of the head called POz. After five minutes of calibration, four dry contacts in the usual row (O1, Oz, O2 and POz) got 20 of 102 people to 90% accuracy at 1.5 s, and eight got 47. Semi-dry contacts are tested alongside dry ones from the first pilot.</li>
-<li>The first session needs no calibration. After that, two to five minutes of calibration trains a decoder for the person (TDCA), which added 10 to 25 points on dry contacts. Ensemble TRCA, the usual choice after calibration, did worse than no calibration with that little data.</li>
+<li>The first session would start with a decoder that needs no calibration. After that, two to five minutes of calibration trains a decoder for the person (TDCA), which added 10 to 25 points on dry contacts. Ensemble TRCA, the usual choice after calibration, did worse than no calibration with that little data.</li>
 <li>A deliberate confirmation step should separate a command from a passing glance. The proposed interface includes a preview, Undo and an idle state. The evaluation counts unintended actions per hour.</li>
 <li>Proposed stimulus limits include short bursts, reduced modulation depth and a restricted display area. These settings require independent photosensitivity review and photodiode verification.</li>
-<li>Signal and display timing get proven before any interface work. The plan has six phases, each with a pass condition. Pilot parts cost about $1,600 to $2,400, and parts for the custom band about $200 to $220 per unit.</li>
+<li>Verify signal quality and display timing before testing the live interface. The plan has six phases, each with a pass condition. Pilot parts cost about $1,600 to $2,400, and parts for the custom band about $200 to $220 per unit.</li>
 </ul>
 <h2 id="who-its-for">Who it's for</h2>
 <p>SSVEP depends on gaze. The response is strongest when a target falls on the center of vision, so this is for people who can still open their eyes and roughly fixate, and who need another way to communicate or use a computer. That includes many people with ALS, brainstem stroke or incomplete locked-in syndrome.</p>
@@ -833,6 +860,50 @@ footer, main > p:last-child { color: var(--muted); font-size: 0.9em; }
 <li>The pilot recruits volunteers of all ages and reports people over 50 separately. No public dataset has older adults on dry contacts, and the calibration-free decoder is where older adults fell furthest behind.</li>
 <li>The pilot's pass condition is reachable on this evidence but not certain: 90% at 1.5 s or less for two thirds of volunteers after five minutes of calibration, tested on a different day (see the <a href="#development-plan">development plan</a>).</li>
 </ul>
+<h2 id="engineering-handoff">Engineering handoff</h2>
+<h3 id="first-milestone-verify-the-display">First milestone — verify the display</h3>
+<p>A browser can log a frame that the monitor never shows. The first deliverable is a measured timing record for one full-screen configuration. Keep the overlay result separate so a failure there does not obscure a working path for communication.</p>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Proposed owner</th>
+<th>Work</th>
+<th>Evidence for review</th>
+</tr></thead>
+<tbody>
+<tr><td>Display engineer</td><td>Follow the <a href="https://github.com/lukeslp/ssvep-bci-headband/tree/main/rig">timing rig guide</a>. Compare the corner photodiode trace with the frame log at idle and under load.</td><td>Display model, refresh settings, OS and browser versions, software revision, raw trace, frame log and timing grade for each run.</td></tr>
+<tr><td>Signal processing engineer</td><td>Reproduce the <a href="https://github.com/lukeslp/ssvep-bci-headband/blob/main/bench/results/real-eeg-benchmark.md">wearable benchmark</a> before changing the decoder.</td><td>Per-person results for four and eight contacts, calibration split, window length and filter settings. Keep abstentions separate from incorrect choices.</td></tr>
+<tr><td>Interaction designer</td><td>Walk through a phrase selection with static targets. Include reading, an uncertain choice, cancellation and an explicit confirmation.</td><td>A state trace showing exactly when the system may speak and how the person can stop it.</td></tr>
+<tr><td>Research lead</td><td>Define the refitting procedure, comparison with existing access and criteria for stopping a session.</td><td>A reviewable protocol with separate outcomes for signal quality, comfort, communication and unintended actions.</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Display acceptance.</strong> For each candidate path, measure every target frequency in the standard run of about 90 seconds. Require absolute error below 0.01 Hz for every target and zero unexplained dropped frames in a ten-minute endurance run. Retain failures alongside passing runs. Repeat after changing the display path or timing settings.</p>
+<p>If only the overlay fails, keep the full-screen path and defer desktop control. If full-screen timing fails, resolve the discrepancy and repeat the measurement before proceeding. Passing timing alone says nothing about visual comfort or photosensitivity. The <a href="#safety">safety review</a> remains a separate prerequisite for participant work.</p>
+<h3 id="how-the-components-work-together">How the components work together</h3>
+<p>The first integration test can use synthetic data with a static screen. Start at rest, arm selection, propose a phrase and cancel it. Repeat and confirm it. The output log should contain exactly one speech request, for the confirmed phrase. This checks control flow. The <a href="https://github.com/lukeslp/ssvep-bci-headband/tree/main/evaluation">recorded replay</a> addresses a separate question about decoder behavior.</p>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Boundary</th>
+<th>Proposed data passed forward</th>
+<th>Failure behavior to test</th>
+</tr></thead>
+<tbody>
+<tr><td>Acquisition to decoder</td><td>Time-stamped samples, channel order, contact quality and gap indicators</td><td>Invalidate a window that spans a gap. Wait for fresh data.</td></tr>
+<tr><td>Display to decoder</td><td>Target identifiers, stimulus schedule and measured frame times on a shared time base</td><td>Withhold a result if the window cannot be aligned to the stimulus.</td></tr>
+<tr><td>Decoder to interaction</td><td>Window times, candidate scores and a proposed target or abstention</td><td>An abstention leaves the message unchanged. A late result from an earlier selection expires.</td></tr>
+<tr><td>Interaction to output</td><td>Previewed text, action identifier and confirmation state</td><td>Cancel clears the pending action. Repeated confirmation of the same action produces no duplicate speech.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="decisions-before-a-pilot">Decisions before a pilot</h3>
+<ul>
+<li><strong>Research</strong> — Set the sample size, define how incomplete sessions count and specify how much time participants will spend reading without making selections. Report who can use each method alongside the group average.</li>
+<li><strong>Product</strong> — Agree with AAC users on which actions require confirmation, how a person pauses selection and how to compare the proposed screen with their existing method.</li>
+<li><strong>Engineering</strong> — Choose the first display configuration from the measured runs. Specify clock alignment tolerances and signal quality cutoffs before scoring pilot data.</li>
+</ul>
+<p>The <a href="#development-plan">development plan</a> gives the proposed thresholds for each phase. If dry contacts miss the pilot threshold, evaluate the semi-dry alternative against the same criteria before committing to custom hardware.</p>
 <h2 id="hardware">Hardware</h2>
 <p>The proposed pilot uses commercially available boards. Contact performance would inform a later custom band. Prices are US list prices from November 2026.</p>
 <h3 id="off-the-shelf-headsets">Off-the-shelf headsets</h3>
@@ -1028,7 +1099,7 @@ footer, main > p:last-child { color: var(--muted); font-size: 0.9em; }
 <h3 id="phase-1-off-the-shelf-pilot-4-to-6-weeks">Phase 1: off-the-shelf pilot (4 to 6 weeks)</h3>
 <p>An eight-channel ADS1299 board (OpenBCI Cyton) on a strap with interchangeable dry comb, soft multipin and saline-sponge contacts at POz, PO3, PO4, PO5, PO6, Oz, O1 and O2. That's the wearable dataset's layout, so results compare directly with its 102 people. A g.tec Unicorn serves only as a cross-check: its three posterior electrodes at PO7, Oz and PO8 scored 43% without calibration and 77% with TDCA at 1 s on the Tsinghua Benchmark's forty targets, against 62% and 97% for nine lab channels, even with gel in a shielded room.</p>
 <p>Screened adult volunteers try each option in the same session: a wet reference against each dry contact, eight channels against four, full against reduced modulation depth, the low-frequency profile against the comfort profile, plain flicker against textured burst-coded targets, and a forehead reference against one behind the ear. Adults over 50 are included and reported separately. Setup time, contact comfort, headrest effects and discomfort ratings all get recorded. TDCA is trained at three looks per target (about two minutes) and nine (about five) on one day and tested on another, with dry and semi-dry contacts running in parallel from the start.</p>
-<p><strong>Pass condition.</strong> With the chosen contacts and eight channels, at least 90% accuracy at 1.5 s or less on twelve targets for at least two thirds of volunteers, after five minutes of calibration or less, tested on a different day from the calibration; and setup in under 10 minutes by someone who didn't design the band. For scale, on public data within a single session, about five minutes of calibration brought 83 of 102 people to 90% at 1.5 s with gel and 47 with dry pins (85 and 54 at 2 s). If dry contacts can't clear it, the product ships with semi-dry contacts.</p>
+<p><strong>Pass condition.</strong> With the chosen contacts and eight channels, at least 90% accuracy at 1.5 s or less on twelve targets for at least two thirds of volunteers, after five minutes of calibration or less, tested on a different day from the calibration; and setup in under 10 minutes by someone who didn't design the band. For scale, on public data within a single session, about five minutes of calibration brought 83 of 102 people to 90% at 1.5 s with gel and 47 with dry pins (85 and 54 at 2 s). If dry contacts fall short, test semi-dry contacts against the same threshold.</p>
 <h3 id="phase-2-the-communication-screen-6-to-8-weeks">Phase 2: the communication screen (6 to 8 weeks)</h3>
 <p>The twelve-target speller with grouped letters, a local prediction model, phrases, Undo, Speak and Rest; the arm, choose, confirm state machine; and the stimulus budget enforced in code. Then long asynchronous sessions that mix communication with reading, conversation and video, counting false committed actions per hour, missed intended selections and corrected characters per minute.</p>
 <p><strong>Pass condition.</strong> At least 15 corrected characters per minute with prediction, the low end of what people with ALS said would satisfy them, and no more than one false committed action in 6 hours of mixed use, on the way to one in 12.</p>
@@ -1037,7 +1108,7 @@ footer, main > p:last-child { color: var(--muted); font-size: 0.9em; }
 <p><strong>Pass condition.</strong> A set of everyday tasks (open a message, reply, browse to a page, adjust the volume) completed with flicker hints at a measured success rate and time, compared with the same person's existing access method.</p>
 <h3 id="phase-4-the-custom-headband-8-to-12-weeks-overlapping">Phase 4: the custom headband (8 to 12 weeks, overlapping)</h3>
 <p>A custom board with an ADS1299 (or two ADS1299-4), actively buffered dry electrodes, an nRF52840 radio, battery-only operation, sample counters and on-device timestamps. A band shaped for the back of the head, with local compliance at each contact, a single size adjustment, nothing pressing where a wheelchair headrest sits, and a live display of each contact's signal quality. Pre-compliance testing against IEC 60601-1 and IEC 80601-2-26, and biocompatibility of the skin-contact materials (ISO 10993), before any regulatory filing.</p>
-<p><strong>Pass condition.</strong> The custom band matches the Phase 1 dry results on the same volunteers.</p>
+<p><strong>Pass condition.</strong> The custom band matches the Phase 1 results for the selected contact type on the same volunteers.</p>
 <h3 id="phase-5-people-who-need-it-months-with-partners">Phase 5: people who need it (months, with partners)</h3>
 <p>An ethics-approved study with a clinical partner, for adults with ALS or other conditions whose eye tracking is unreliable and who can still open their eyes and roughly fixate. Vision and photosensitivity are screened, and caregivers are involved from the first session. The main outcome is voluntary use time against the person's existing access method, the same outcome CHOICE uses, with corrected characters per minute and false actions per hour alongside.</p>
 <p><strong>Pass condition.</strong> People choose to use it on their own time. If they don't, finding out why comes before building anything else.</p>

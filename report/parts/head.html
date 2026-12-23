@@ -1,5 +1,5 @@
-<title>SSVEP BCI Headband · Experimental planning</title>
-<meta name="description" content="A design concept and development plan for an EEG headband that lets people type, speak and use a computer by looking at flickering targets (SSVEP), built first for AAC.">
+<title>SSVEP BCI Headband · Product design and engineering plan</title>
+<meta name="description" content="A proposed EEG headband for communication and computer control. Research from 307 participants informs the design, engineering tests and pilot criteria.">
 <style>
 /* A plain Markdown document: one column, system fonts, GitHub-like headings and tables. */
 :root {
@@ -104,4 +104,38 @@ svg .arrowhead-accent { fill: var(--accent); }
 .calc button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .calc .note { font-size: 0.85rem; color: var(--muted); }
 footer, main > p:last-child { color: var(--muted); font-size: 0.9em; }
+main { border-top: 4px solid var(--accent); padding-top: 1.3rem; overflow-wrap: anywhere; }
+h1 { font-size: clamp(1.85rem, 4vw, 2.65rem); letter-spacing: -0.035em; border: none; margin-bottom: 0; }
+h1 + p { font-size: 1.15rem; margin-bottom: 0.15rem; }
+h1 + p + p { color: var(--muted); font-size: 0.93rem; }
+h2 { margin-top: 2em; letter-spacing: -0.018em; }
+h2, h3, #calc { scroll-margin-top: 1rem; }
+#contents + ul { padding: 0; list-style: none; }
+#contents + ul li { border-bottom: 1px solid var(--rule); padding: 0.55rem 0; margin: 0; }
+#contents + ul strong { display: block; }
+@media screen and (max-width: 600px) {
+  #first-milestone-verify-the-display + p + .table-wrap { --second: "Work"; --third: "Evidence for review"; }
+  #how-the-components-work-together + p + .table-wrap { --second: "Proposed data"; --third: "Failure behavior to test"; }
+  :is(#first-milestone-verify-the-display, #how-the-components-work-together) + p + .table-wrap {
+    & thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    & table, & tbody, & tr, & td { display: block; }
+    & tr { border-top: 1px solid var(--rule); padding: 0.7rem 0; }
+    & td { border: 0; padding: 0.25rem 0; background: transparent; }
+    & td:first-child { font-size: 1.1rem; font-weight: 600; }
+    & td::before { display: block; color: var(--muted); font-weight: 600; font-size: 0.875rem; }
+    & td:nth-child(2)::before { content: var(--second); }
+    & td:nth-child(3)::before { content: var(--third); }
+  }
+}
+@media print {
+  :root { color-scheme: light; --bg: white; --ink: black; --surface: white; --muted: #333; --soft: #eee; --accent: #174563; --rule: #ccc; }
+  body { padding: 0; font-size: 10pt; }
+  h1, h2, h3 { break-after: avoid; }
+  #engineering-handoff, #development-plan, #references { break-before: page; }
+  figure, tr, .calc { break-inside: avoid; }
+  .table-wrap, figure .frame { overflow: visible; }
+  table { font-size: 8pt; }
+  th, td { padding: 3pt; overflow-wrap: anywhere; }
+  figure svg { min-width: 0; }
+}
 </style>

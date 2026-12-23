@@ -1,29 +1,42 @@
 # SSVEP BCI Headband
 
-**Experimental planning for a wearable brain–computer interface for communication and computer control.**
+**[Read the interactive design report](https://dr.eamer.dev/reports/ssvep/)** · [Markdown](report/ssvep-report.md) · [Research brief (PDF)](docs/research.pdf) · [Slides (PDF)](docs/presentation.pdf)
 
-Can someone use a monitor and an EEG headband to select a phrase, spell a word, or operate a computer? A steady-state visual evoked potential (SSVEP) is an electrical response to a repeating visual stimulus. When targets change brightness at different rates, a decoder can look for the attended rhythm in EEG measured over the back of the head.
+What if someone can look at a word, but a camera can’t reliably track their eyes? This project explores a second way to select it. Each target on a screen changes brightness at a different rate. An EEG headband picks up the brain’s response to that rhythm, called a steady-state visual evoked potential (SSVEP).
 
-The proposed design uses eight posterior contacts, a short calibration, and a preview before committing an action. Open questions include how well dry electrodes work after refitting the band, how often a glance causes an unintended action, and how consistently a person can communicate across days.
+The proposed first product is a communication screen for typing and speech. A person can read the choices at rest, activate selection, preview a word and cancel a mistake before speaking. The hard part is telling a deliberate choice from a glance.
 
-[Read the interactive report](https://dr.eamer.dev/reports/ssvep/) · [Markdown version](report/ssvep-report.md) · [View the slides](docs/presentation.pdf) · [Read the short research brief](docs/research.pdf)
+## Why investigate another way to spell?
 
-## Try the simulator
+In a [32-person comparison](https://doi.org/10.3390/brainsci7040035), seven people struggled to spell reliably with eye tracking and eight with SSVEP. Only one struggled with both. Among the 18 who could use every system, eye tracking was faster. The practical question is who gains access to communication when they have another option.
+
+## What the recordings changed
+
+The [benchmark](bench/results/real-eeg-benchmark.md) draws on four public datasets covering 307 people. In the wearable study, the same 102 people used dry and gel contacts. With the TDCA decoder and about five minutes of calibration, how many reached 90% accuracy choosing among 12 targets in a 1.5-second window?
+
+| Contact configuration | People reaching 90% |
+| --- | ---: |
+| Four dry contacts at O1, Oz, O2 and POz | 20 of 102 |
+| Eight dry contacts | 47 of 102 |
+| Eight gel contacts | 83 of 102 |
+
+That gap shaped the proposed pilot. Keep eight contacts, compare dry and semi-dry options against gel, then refit the band on a different day. The public recordings measure performance within one session. They leave open whether someone can put the band back on tomorrow and use it to have a conversation.
+
+## Inside the report
+
+- **[Product and access](https://dr.eamer.dev/reports/ssvep/#interaction-design)** follows a selection from waking the screen through preview, confirmation and Undo.
+- **[Research and tradeoffs](https://dr.eamer.dev/reports/ssvep/#what-the-public-recordings-show)** compares contact placement, calibration and decoding. The [speed calculator](https://dr.eamer.dev/reports/ssvep/#calc) estimates how errors affect typing.
+- **[Engineering handoff](https://dr.eamer.dev/reports/ssvep/#engineering-handoff)** identifies the next bench test, the evidence to retain and the conditions for advancing to a pilot.
+
+The headband is a proposal. The team can reproduce the analysis and run the timing software in simulation today. Physical display measurements and evaluation with people are still ahead. For offline reading, open **offline/report.html** in the [downloaded repository](https://github.com/lukeslp/ssvep-bci-headband/archive/refs/heads/main.zip).
+
+## Optional four-choice simulator
 
 Download the [repository ZIP](https://github.com/lukeslp/ssvep-bci-headband/archive/refs/heads/main.zip), extract it, and open **offline/index.html** in a browser. Choose **Run guided demo** to navigate a model desktop, open an inbox and confirm the phrase “I need water.” The guide uses synthetic EEG and static targets. It records confirmation silently. Manual confirmation can use a browser speech voice.
 
 Click a target or press 1–4 to simulate attention. Each choice passes through the decoder. Escape pauses selection. Open **offline/presentation.html** for slides with speaker notes or **offline/report.html** for the full report with figures and an interactive speed calculator.
 
-## Evidence and limitations
-
-[Xing and colleagues](https://doi.org/10.1038/s41598-018-32283-8) tested a screen and a dry EEG headband with 11 people. After calibration, participants selected among 12 targets with 93.2% mean accuracy using one-second EEG windows. The [Rutgers ChatBCI-Assist project](research/A-landscape.md) explored a related communication task using an EEG cap. Its speller detects a brief P300 response when a row or column lights up. SSVEP selection instead looks for the repeating rhythm of a target.
-
-| Analysis | Result | Interpretation |
-| --- | --- | --- |
-| [Headband benchmark](bench/results/real-eeg-benchmark.md) | On a 12-target task with 102 participants and one-second windows, the calibrated TDCA decoder averaged 73.5% correct with eight dry contacts and 92.2% with gel. | Both conditions used recordings from the same participants. Calibration and testing occurred in one session. |
-| [Four-choice replay](evaluation/README.md) | The simulator’s decoder selected correctly on 372 of 600 intended trials, made five errors and abstained 223 times. | A separate recording set supplied three channels from ten participants. Correct selections ranged from 3 to 60 out of 60 per person. |
-
-The main benchmark covers 307 participants across four public datasets. The four-choice replay uses a different task, frequency set and decision rule. It also triggered 87 commands in 1,200 trials where participants attended to a different flashing target. Measuring accidental commands during ordinary computer use will require continuous recordings with periods of inactivity. The proposed headband and display timing still need bench and participant evaluation.
+The [recorded EEG replay](evaluation/README.md) examines this decoder separately. On 600 intended trials it made 372 correct choices, made five errors and abstained 223 times. It also triggered 87 commands in 1,200 trials directed at other flashing targets. Measuring accidental actions during ordinary reading requires a different test with continuous idle periods.
 
 ## Repository guide
 

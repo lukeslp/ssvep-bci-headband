@@ -1,8 +1,8 @@
 # SSVEP BCI Headband
 
-**Product design, research findings and engineering plan**
+**A design study in communication and computer access**
 
-Luke Steuber · December 2026 · Experimental planning
+Luke Steuber · December 2026
 
 ## Summary
 
@@ -12,13 +12,13 @@ This design starts with people who can direct their gaze but have trouble using 
 
 **The central tradeoff is setup time versus reliable access.** In a [public headband dataset](#what-the-public-recordings-show), 47 of 102 people reached 90% accuracy with eight dry contacts, compared with 83 of the same people using gel. Both results used 1.5-second windows and about five minutes of calibration within one session. The proposed pilot asks whether someone else can fit the band in under ten minutes and whether it still works the next day.
 
-**Current status.** The analysis covers 307 people across four public datasets. The display timing software has passed simulated tests. The next engineering decision depends on light measured from a physical display. The proposed hardware and communication workflow still need evaluation. The figures here use static targets.
+**Current status.** The analysis covers 307 people across four public datasets. The display timing software has passed simulated tests. The physical display timing, headband and communication workflow remain untested. The figures here use static targets.
 
 ## Contents
 
 - **Product** · [Design rationale](#design-rationale) · [Who it’s for](#who-its-for) · [How SSVEP works](#how-ssvep-works) · [The product](#the-product) · [Interaction design](#interaction-design) · [Safety](#safety)
 - **Research** · [Expected performance](#how-well-it-should-work) · [Public recordings](#what-the-public-recordings-show) · [Methods and limitations](#methods-and-limitations) · [References](#references)
-- **Engineering** · [Handoff](#engineering-handoff) · [Hardware](#hardware) · [Software](#software) · [Development plan](#development-plan) · [Open risks](#open-risks)
+- **Engineering** · [Hardware](#hardware) · [Software](#software) · [Development plan](#development-plan) · [Open risks](#open-risks)
 - **Context** · [Related work and market](#related-work-and-market) · [Regulation and reimbursement](#regulation-and-reimbursement)
 
 ## Design rationale
@@ -39,7 +39,7 @@ In public recordings of 102 first-time users of an eight-channel headband, dry c
 - The first session would start with a decoder that needs no calibration. After that, two to five minutes of calibration trains a decoder for the person (TDCA), which added 10 to 25 points on dry contacts. Ensemble TRCA, the usual choice after calibration, did worse than no calibration with that little data.
 - A deliberate confirmation step should separate a command from a passing glance. The proposed interface includes a preview, Undo and an idle state. The evaluation counts unintended actions per hour.
 - Proposed stimulus limits include short bursts, reduced modulation depth and a restricted display area. These settings require independent photosensitivity review and photodiode verification.
-- Verify signal quality and display timing before testing the live interface. The plan has six phases, each with a pass condition. Pilot parts cost about $1,600 to $2,400, and parts for the custom band about $200 to $220 per unit.
+- The proposed development plan starts with signal quality and display timing. Pilot parts cost about $1,600 to $2,400, and parts for the custom band about $200 to $220 per unit.
 
 ## Who it's for
 
@@ -252,42 +252,6 @@ Within the older group, accuracy showed no trend with age: the 28 people aged 68
 - TDCA takes over from the first calibrated session, FBCCA covers the start with no setup, and the filters run continuously over the stream instead of window by window.
 - The pilot recruits volunteers of all ages and reports people over 50 separately. No public dataset has older adults on dry contacts, and the calibration-free decoder is where older adults fell furthest behind.
 - The pilot's pass condition is reachable on this evidence but not certain: 90% at 1.5 s or less for two thirds of volunteers after five minutes of calibration, tested on a different day (see the [development plan](#development-plan)).
-
-## Engineering handoff
-
-### First milestone — verify the display
-
-A browser can log a frame that the monitor never shows. The first deliverable is a measured timing record for one full-screen configuration. Keep the overlay result separate so a failure there does not obscure a working path for communication.
-
-| Proposed owner | Work | Evidence for review |
-|---|---|---|
-| Display engineer | Follow the [timing rig guide](https://github.com/lukeslp/ssvep-bci-headband/tree/main/rig). Compare the corner photodiode trace with the frame log at idle and under load. | Display model, refresh settings, OS and browser versions, software revision, raw trace, frame log and timing grade for each run. |
-| Signal processing engineer | Reproduce the [wearable benchmark](https://github.com/lukeslp/ssvep-bci-headband/blob/main/bench/results/real-eeg-benchmark.md) before changing the decoder. | Per-person results for four and eight contacts, calibration split, window length and filter settings. Keep abstentions separate from incorrect choices. |
-| Interaction designer | Walk through a phrase selection with static targets. Include reading, an uncertain choice, cancellation and an explicit confirmation. | A state trace showing exactly when the system may speak and how the person can stop it. |
-| Research lead | Define the refitting procedure, comparison with existing access and criteria for stopping a session. | A reviewable protocol with separate outcomes for signal quality, comfort, communication and unintended actions. |
-
-**Display acceptance.** For each candidate path, measure every target frequency in the standard run of about 90 seconds. Require absolute error below 0.01 Hz for every target and zero unexplained dropped frames in a ten-minute endurance run. Retain failures alongside passing runs. Repeat after changing the display path or timing settings.
-
-If only the overlay fails, keep the full-screen path and defer desktop control. If full-screen timing fails, resolve the discrepancy and repeat the measurement before proceeding. Passing timing alone says nothing about visual comfort or photosensitivity. The [safety review](#safety) remains a separate prerequisite for participant work.
-
-### How the components work together
-
-The first integration test can use synthetic data with a static screen. Start at rest, arm selection, propose a phrase and cancel it. Repeat and confirm it. The output log should contain exactly one speech request, for the confirmed phrase. This checks control flow. The [recorded replay](https://github.com/lukeslp/ssvep-bci-headband/tree/main/evaluation) addresses a separate question about decoder behavior.
-
-| Boundary | Proposed data passed forward | Failure behavior to test |
-|---|---|---|
-| Acquisition to decoder | Time-stamped samples, channel order, contact quality and gap indicators | Invalidate a window that spans a gap. Wait for fresh data. |
-| Display to decoder | Target identifiers, stimulus schedule and measured frame times on a shared time base | Withhold a result if the window cannot be aligned to the stimulus. |
-| Decoder to interaction | Window times, candidate scores and a proposed target or abstention | An abstention leaves the message unchanged. A late result from an earlier selection expires. |
-| Interaction to output | Previewed text, action identifier and confirmation state | Cancel clears the pending action. Repeated confirmation of the same action produces no duplicate speech. |
-
-### Decisions before a pilot
-
-- **Research** — Set the sample size, define how incomplete sessions count and specify how much time participants will spend reading without making selections. Report who can use each method alongside the group average.
-- **Product** — Agree with AAC users on which actions require confirmation, how a person pauses selection and how to compare the proposed screen with their existing method.
-- **Engineering** — Choose the first display configuration from the measured runs. Specify clock alignment tolerances and signal quality cutoffs before scoring pilot data.
-
-The [development plan](#development-plan) gives the proposed thresholds for each phase. If dry contacts miss the pilot threshold, evaluate the semi-dry alternative against the same criteria before committing to custom hardware.
 
 ## Hardware
 

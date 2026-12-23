@@ -26,9 +26,9 @@ That gap shaped the proposed pilot. Keep eight contacts, compare dry and semi-dr
 
 - **[Product and access](https://dr.eamer.dev/reports/ssvep/#interaction-design)** follows a selection from waking the screen through preview, confirmation and Undo.
 - **[Research and tradeoffs](https://dr.eamer.dev/reports/ssvep/#what-the-public-recordings-show)** compares contact placement, calibration and decoding. The [speed calculator](https://dr.eamer.dev/reports/ssvep/#calc) estimates how errors affect typing.
-- **[Engineering handoff](https://dr.eamer.dev/reports/ssvep/#engineering-handoff)** identifies the next bench test, the evidence to retain and the conditions for advancing to a pilot.
+- **[Hardware](https://dr.eamer.dev/reports/ssvep/#hardware) and [software](https://dr.eamer.dev/reports/ssvep/#software)** explain how the headband, display and decoder would work together.
 
-The headband is a proposal. The team can reproduce the analysis and run the timing software in simulation today. Physical display measurements and evaluation with people are still ahead. For offline reading, open **offline/report.html** in the [downloaded repository](https://github.com/lukeslp/ssvep-bci-headband/archive/refs/heads/main.zip).
+The headband is a design concept. The repository includes the analysis and a simulation of display timing. The physical system still needs testing. For offline reading, open **offline/report.html** in the [downloaded repository](https://github.com/lukeslp/ssvep-bci-headband/archive/refs/heads/main.zip).
 
 ## Optional four-choice simulator
 

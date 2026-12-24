@@ -29,7 +29,8 @@
     <div class="stat"><span>ITR (bits per minute)</span><b id="o-itr">0</b></div>
     <div class="stat"><span>Selections per minute</span><b id="o-spm">0</b></div>
     <div class="stat"><span>Corrected characters per minute</span><b id="o-cpm">0</b></div>
-    <p class="note">ITR uses the Wolpaw formula with the full time per selection (window plus gaze shift), which is how online results should be reported. Corrected characters assume each error costs one Undo and one redo, so useful selections scale with 2P &minus; 1. Selections per character near 1.6 reflects a grouped speller with word prediction; a 40-key keyboard with no prediction is about 1.0. These are planning estimates, not measurements.</p>
+    <p class="note">The calculator uses the Wolpaw formula to estimate information transfer rate (ITR). Each selection includes the flicker window and the time to shift gaze and receive feedback. Entering a group’s average accuracy can give a different result from averaging each person’s ITR, as the report does.</p>
+    <p class="note">If each error costs one Undo and one retry, the fraction of useful selections is 2P &minus; 1, where P is accuracy as a proportion. A grouped speller with word prediction might take 1.6 selections per character. A 40-key keyboard without prediction takes about 1.0. These are planning estimates. Measuring typing speed requires a timed spelling task.</p>
   </div>
 </form>
 <script>

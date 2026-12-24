@@ -6,13 +6,13 @@ Luke Steuber · December 2026
 
 ## Summary
 
-Can a wearable EEG headband give a person reliable control of an ordinary application? A target that changes brightness at a steady rate can produce a measurable response over the visual cortex. This steady-state visual evoked potential (SSVEP) can help identify which target someone is looking at. Looking alone does not establish intent.
+Someone can look at Pause in a media player and still want the track to keep playing. When a control changes brightness at a steady rate, electrodes over the visual cortex can pick up a response at that rate. This steady-state visual evoked potential (SSVEP) can help identify the control a person is looking at. It cannot establish whether the person wants to activate it.
 
-The proposed system pairs an eight-channel [headband](#hardware) with a [software development kit](#the-sdk-and-the-host-application) (SDK). An application supplies its controls. The input system returns a proposed selection or abstains. A media player, a desktop utility and an augmentative and alternative communication (AAC) board can all use that same interface.
+The proposed system pairs an eight-channel EEG [headband](#hardware) with a [software development kit](#the-sdk-and-the-host-application) (SDK). A media player, desktop utility or augmentative and alternative communication (AAC) board would supply its controls. The decoder would propose a selection or abstain. The application could then ask the person to confirm a choice before acting.
 
-**The central tradeoff is setup time versus reliable access.** In a [public headband dataset](#what-the-public-recordings-show), 47 of 102 people reached 90% accuracy with eight dry contacts, compared with 83 of the same people using gel. Both results used 1.5-second windows and about five minutes of calibration within one session. The proposed pilot asks whether someone else can fit the band in under ten minutes and whether it still works the next day.
+**What the recordings show.** I tested five decoders offline on public EEG recordings from 307 people across four datasets. In the [headband study](#what-the-public-recordings-show), 102 people performed the same 12-target task with dry contacts and with gel. On replay, the calibrated TDCA decoder reached at least 90% accuracy for 47 of those people with eight dry contacts and 83 with gel. Both results used 1.5-second EEG windows and about five minutes of calibration within the same session.
 
-**Current status.** The analysis covers 307 people across four public datasets. The display timing software has passed simulated tests. The physical display timing, headband and end-to-end device integration remain untested. The figures here use static targets.
+**What still needs testing.** The recordings come from existing hardware. The proposed headband, its connection to an application and the timing of light from a physical display remain untested. The display timing software has passed simulated tests. The demo uses synthetic EEG and static targets, and the figures here are static. The proposed pilot would test whether a caregiver can fit the band in under ten minutes and whether selections remain accurate after refitting it the next day.
 
 ## Contents
 
@@ -142,7 +142,7 @@ Two to four small LEDs on a bar along the bottom of a screen, each driven at an 
 
 ## Safety
 
-SSVEP works by flickering light at the person, and the frequencies that give the strongest signal overlap the ones most likely to provoke seizures in photosensitive people. No choice of frequency makes flicker safe for everyone, so the system limits exposure in software and always offers a mode with no flicker.
+Some frequencies that elicit strong SSVEP responses can also provoke seizures in photosensitive people. No choice of frequency makes flicker safe for everyone. The design requires software limits on exposure and an alternative that uses no flicker. The static demo cannot test those safeguards.
 
 ### What the guidance says
 
@@ -152,9 +152,13 @@ SSVEP works by flickering light at the person, and the frequencies that give the
 | Harding et al. 2005, consensus | A hazard when a flash is at least 20 cd/m², at least 3 Hz and at least 0.006 sr (about a quarter of a screen at typical viewing distance); saturated-red transitions; more than five stripe pairs. |
 | Fisher et al. 2022, update | Flashes over 20 cd/m² at 3 to 60 Hz, especially 15 to 20 Hz, over 10 to 25% of the visual field. Covering one eye and sitting farther away reduce risk. |
 | ITU-R BT.1702-3 (2023), broadcast | Not permitted: more than 3 flashes per second over more than 25% of the screen, with luminance steps of 20 cd/m² or more. Saturated red is harmful at any luminance. Sequences over 5 s may be risky even when compliant. |
-| WCAG 2.2, success criterion 2.3.1 | No more than 3 flashes per second unless the flashing area stays under 0.006 sr in any 10° field (about 341 by 256 px at 1024 by 768). |
+| WCAG 2.2, success criterion 2.3.1 | Check general flashes and red flashes separately. If either count exceeds 3 in any one-second interval, the area test limits simultaneous flashes to a combined 0.006 steradians (sr) or less within any 10° field of view at a typical viewing distance. That is 25% of that field. |
 
-Two things follow for this design. A classic 40-key flicker keyboard with 140 px tiles on a 1080p screen flickers about 38% of the screen at 8 to 15.8 Hz, which is over the broadcast area rule. The guidance was written for broadcast and web content and doesn't say whether many targets at different frequencies count as concurrent flashes, so the design conservatively counts them together. And screening by history can't be the only control. In the 1997 Pokémon incident, about three quarters of the children who had a seizure had never had one before. No published SSVEP BCI study reviewed for this report describes a seizure during use, but the samples are small and usually screened.
+In the WCAG example, a 341 × 256 pixel rectangle on a 1024 × 768 display approximates the **whole 10° field** at a typical desktop viewing distance. The area limit applies to a quarter of that rectangle. A closer viewing distance or magnification can make the same target fill more of a person’s visual field.
+
+A 40-key keyboard with 140 px square tiles flashing at 8 to 15.8 Hz covers about 38% of a 1080p screen. That exceeds the broadcast area limit. The WCAG test looks at each 10° field, so even a small cluster of targets could exceed its limit. The design would conservatively count all active targets together, even when their frequencies differ.
+
+Screening by history alone can miss people at risk. In the 1997 Pokémon incident, about three quarters of the children who had a seizure had never had one before. No published SSVEP BCI study reviewed for this report describes a seizure during use, but the samples are small and usually screened.
 
 ### Comfort and fatigue
 
@@ -168,12 +172,13 @@ Fewer simultaneous flickers help too: region-first selection and hybrid gaze des
 
 ### Safety protocol
 
-- No one looks at prototype flicker until that display path has passed the timing rig's checks of frequency, missed frames and delivered depth, at the depth people will see, and a qualified reviewer has signed off the stimulus budget.
-- The stimulus budget is enforced before any frame is drawn. Total flickering area stays at or under 25% of the screen (flicker hints and the LED bar sit far below that). Modulation is sinusoidal and at reduced depth by default. Saturated red is rejected, meaning any color with R/(R+G+B) of 0.8 or more. Flicker bursts last at most 5 s and are followed by a still screen. There are no stripe patterns.
-- The person chooses between two stimulus profiles: a low-frequency one (8 to 14 Hz, reduced depth) for accuracy, and a comfort one (30 Hz and above, on a display of 120 Hz or faster) that trades speed for less visible flicker.
-- The proposed protocol includes photosensitivity screening, short supervised blocks, rest periods and immediate stop controls.
-- The participant and caregiver each need an accessible stop control. Display behavior during signal loss requires a separate test.
-- Each block gets a discomfort rating and an EEG fatigue index, and an adverse-event log is reviewed after every session.
+These are requirements for a proposed pilot. They still need independent review and verification on the actual equipment.
+
+- Before anyone views prototype flicker, a qualified reviewer must approve the exposure limits. Each display path must pass the timing rig’s checks for frequency, missed frames and delivered modulation depth at the planned settings.
+- Before drawing a frame, the software must check both the proposed whole-screen cap of 25% and the separate visual-field limits above. It must default to reduced-depth sinusoidal modulation, reject saturated red (R/(R+G+B) of 0.8 or more) and exclude stripe patterns. A still screen must follow each burst of at most 5 s.
+- The proposed profiles offer a choice between low frequencies (8 to 14 Hz at reduced depth) for accuracy and higher frequencies (30 Hz and above on a display of 120 Hz or faster) for less visible flicker at a cost in speed. A no-flicker option must always be available.
+- The study team must screen for photosensitivity, supervise short blocks and provide rest periods. The participant and caregiver must each have an accessible way to stop immediately. Display behavior during signal loss requires a separate test.
+- Record a discomfort rating and an EEG fatigue index for each block. Review the adverse-event log after every session.
 
 ## How well it should work
 

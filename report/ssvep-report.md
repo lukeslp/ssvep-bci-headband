@@ -12,7 +12,7 @@ The proposed system pairs an eight-channel EEG [headband](#hardware) with a [sof
 
 **What the recordings show.** I tested five decoders offline on public EEG recordings from 307 people across four datasets. In the [headband study](#what-the-public-recordings-show), 102 people performed the same 12-target task with dry contacts and with gel. On replay, the calibrated TDCA decoder reached at least 90% accuracy for 47 of those people with eight dry contacts and 83 with gel. Both results used 1.5-second EEG windows and about five minutes of calibration within the same session.
 
-**What still needs testing.** The recordings come from existing hardware. The proposed headband, its connection to an application and the timing of light from a physical display remain untested. The display timing software has passed simulated tests. The demo uses synthetic EEG and static targets, and the figures here are static. The proposed pilot would test whether a caregiver can fit the band in under ten minutes and whether selections remain accurate after refitting it the next day.
+**What still needs testing.** The proposed headband, its connection to an application and the timing of light from a physical display remain untested.
 
 ## Contents
 
